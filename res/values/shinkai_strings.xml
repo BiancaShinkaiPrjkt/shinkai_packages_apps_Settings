@@ -268,4 +268,10 @@
     <string name="audio_output_dual_a2dp_select_two">Select exactly two Bluetooth devices.</string>
     <string name="audio_output_dual_a2dp_stop">Stop sharing</string>
     <string name="audio_output_dual_a2dp_request_sent">Bluetooth audio sharing request sent</string>
+
+    <!-- Colored statusbar icons & notification count -->
+    <string name="status_bar_colored_icons_title">Colored icons</string>
+    <string name="status_bar_colored_icons_summary">Use launcher icons for app notifications</string>
+    <string name="status_bar_notif_count_title">Notification count</string>
+    <string name="status_bar_notif_count_summary">Display the number of unread notifications on each app icon</string>
 </resources>
