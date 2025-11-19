@@ -28,4 +28,8 @@
     <string name="shinkai_version">Shinkai version</string>
     <string name="shinkai_version_purpose">Shows the installed Shinkai build version</string>
     <string name="shinkai_logo_purpose">Displays the Shinkai project logo</string>
+
+    <!-- Force LTE_CA -->
+    <string name="force_lte_ca_title">LTE carrier aggregation</string>
+    <string name="force_lte_ca_summary">Enhances LTE bandwidth by aggregating supported bands</string>
 </resources>
