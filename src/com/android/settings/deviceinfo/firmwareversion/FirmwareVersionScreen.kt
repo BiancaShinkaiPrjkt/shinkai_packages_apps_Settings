@@ -1,4 +1,4 @@
-/*
+ /*
  * Copyright (C) 2024 The Android Open Source Project
  *
  * Licensed under the Apache License, Version 2.0 (the "License");
@@ -73,6 +73,7 @@ open class FirmwareVersionScreen : PreferenceScreenMixin, PreferenceSummaryProvi
             +ShinkaiLogoPreference()
             +FirmwareVersionDetailPreference()
             +SecurityPatchLevelPreference()
+            +ShinkaiMaintainerPreference()
             +BasebandVersionPreference()
             +KernelVersionPreference()
             +SimpleBuildNumberPreference()
