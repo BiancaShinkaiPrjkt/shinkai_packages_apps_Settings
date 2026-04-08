@@ -72,6 +72,7 @@ open class FirmwareVersionScreen : PreferenceScreenMixin, PreferenceSummaryProvi
         preferenceHierarchy(context) {
             +ShinkaiLogoPreference()
             +FirmwareVersionDetailPreference()
+            +ShinkaiVersionPreference()
             +SecurityPatchLevelPreference()
             +ShinkaiMaintainerPreference()
             +BasebandVersionPreference()

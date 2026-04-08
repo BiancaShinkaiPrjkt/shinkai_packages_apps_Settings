@@ -22,4 +22,7 @@
 
     <!-- Shinkai Maintainer -->
     <string name="shinkai_maintainer">Maintainer</string>
+
+    <!-- Shinkai -->
+    <string name="shinkai_version">Shinkai version</string>
 </resources>
