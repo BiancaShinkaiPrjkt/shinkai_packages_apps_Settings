@@ -76,6 +76,12 @@
             android:summary="@string/battery_percentage_description"
             settings:controller="com.android.settings.display.BatteryPercentagePreferenceController" />
     </com.android.settingslib.widget.UntitledPreferenceCategory>
+        <SwitchPreferenceCompat
+            android:key="lockscreen_battery_info"
+            android:title="@string/lockscreen_battery_info_title"
+            android:summary="@string/lockscreen_battery_info_summary"
+            android:defaultValue="true" />
+        </com.android.settingslib.widget.UntitledPreferenceCategory>
 
     <Preference
         android:key="charging_control"
