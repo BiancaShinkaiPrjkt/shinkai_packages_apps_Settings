@@ -125,5 +125,8 @@
     <color name="sc_materialColorOutline">@android:color/system_outline_dark</color>
     <color name="sc_materialColorOutlineVariant">@android:color/system_outline_variant_dark</color>
     <color name="computer_control_double_icon_background_color">@android:color/system_surface_bright_dark</color>
+
+    <!-- Shinkai Logo Dark -->
+    <color name="shinkai_logo_accent">@android:color/system_accent1_200</color>
 </resources>
 

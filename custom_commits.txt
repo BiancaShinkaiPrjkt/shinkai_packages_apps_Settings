@@ -1,0 +1,57 @@
+d589eb147d1eeff5f91850f331674da7915b51e0	Settings: Enable Multi Audio Focus and Per-App Volume By Default
+0f79f9644b11e3a2b997cc3460d0c3c9e9335aec	Settings: Remove legacy spoofing options, PIF, and Keybox settings
+d62c275e0489ae8b1e221c735bdc034dfac5a823	Settings: Remove Hide developer status feature
+6eac80def0a741b19347c69b22bd600625c82abe	Settings: Implement AppLock settings and expressive UI components
+1d1c61bac8c06d1e64c50932cb1743bf8580d45e	Settings: Change kernel version preference to clickable and expandable
+bf046d03db8bae7d2c79e49b4ee973a535fb3afc	Settings: Add missing Mobile Network Security icon
+c1b2d11d4c0098783f6bff5a21e8dd6eb781617f	Settings: Add Cloudflare, AdGuard, OpenDNS, CleanBrowsing, and Quad9 Private DNS options
+3b14ace482d035092e00e39ebc9871b33cf82693	Settings: Implement Spoofing Hub with Play Integrity Fix, TrickyStore, and Duck RKP
+f44ef7747537f65839625ac7236d800fda5d083c	Settings: Add Default USB config, App downgrade, and PairIP block to Additional settings
+fe70a6e5d72491920b245d867b00281837662efd	UsbDefaultFragment: Allow configuring default USB mode without developer options
+f462693eba23f154fd7bff93e5386ecf2521dcd3	Spoofing: Sync ExpressiveDialogs, PixelProps mainline gate, and Spoofing screen state
+a5e9e4fa789fbdad27a57fae122a69c16aed1fbf	fix(Settings): resolve compose focus rings, scrollbars, resources and metrics compilation errors
+d8639e0db053b0cfe1179f7ec7681e7d6d275571	settings: add Sandbox settings entry
+d2a34e77544e9c40a477925125428d2defaed4b5	Settings: AboutPhone: Rebrand firmware info to Bianca Project
+8d03e5979096d0bbf2f71e0096f0066b91b18585	Settings: wifi: Add Wi-Fi Acceleration preferences
+e06067974a4f6edf70365726acbb0b4eeeed4a23	Settings: AboutPhone: Apply dynamic Monet tint to Bianca mascot hair
+0d60475dbb66e071fdb9f439885ffc59a39de8f8	Settings: AboutPhone: Update Bianca mascot assets and maintainer label
+a58420c0b51a873b0cf72c37f85d542d8ef971ff	Settings: PowerInsight: Add battery analytics and real-time monitor UI
+be32fc9bf7fb768def716ce6d42141122ecc234f	Settings: nfc: Add NFC Access Card preference entry under Connected devices
+89bc4664eb513139f2e609cbc7e03517c00d7801	Settings: HideAppList: Add native HMA-OSS v95 configuration UI
+72ce5ea4c8300e0f207dcf5ed978256ebcbe690e	Settings: PlayStoreDetach: Add native Play Store detach UI
+de8bbc336225558916454083d6322f8119f7195a	Settings: wifi: Add secondary SSID picker for dual-STA Wi-Fi Acceleration
+c5af267b872ea448c0c7ead03c83f1776a2e1e2e	Settings: PlayStoreDetach: Align search bar and restart button padding
+88852afdc2a44a64b7b4b7fc0d1fe7d07bc7db4b	Settings: IsolationPolicy: Add Isolation Policy UI under Spoofing Hub
+702971d57b3421c258a610973929345baf1b3174	Settings: DarkMode: Merge Pure black into Options radio group
+6333db33677ae00985880e6a0be7ff264e8a223f	Settings: icons: Add missing icons for Connection preferences, UWB, and System updates
+6552159c40b01e66a5d0888f13b09ec7f69c40ee	Settings: sound: Default Multi Audio Focus preference to off
+2d2bd9290de34a2d163d64b8182a41e07156f5a7	Settings: display: Add Launcher Search bar provider toggle
+596ec044ba358031c622faaa67778e85f908b806	Settings: PlayIntegrityFix: Add channel picker and show Android version
+111e6a0cbd67c2048395171e920b921878a6cc5b	Settings: spoofing: Register TrickyStore in SettingsGateway and fix PlayIntegrityFix imports
+5b682648eb3f09977c6d15829d15cc0780d22dab	Settings: Harden PIF and TrickyStore imports
+e8016fa97da3e676e6f7e5042da4e380736af4e3	Settings: TrickyStore: Add an auto-add switch for new apps
+9699173161d904fe5acfac9fbfe655f216227cc4	Settings: TrickyStore: Add keybox alerts switch
+f49ce6e1e72c77eb4a8e6e70a1cb57dfcdf9f0f9	Settings: TrickyStore: Default auto-add new apps to off
+fd7ae06e3c5a5328b4ef1fa7ccd47f9e53f1d72b	Settings: PlayIntegrityFix: Use the framework's profile order
+f9690f0049874e59e46e57132784af379a81e801	Settings: TrickyStore: Add keybox details
+8454dca1949c9467afda1e29c7c73425e335d046	Settings: TrickyStore: Show keybox details for device RKP keyboxes
+d0be583d41bb139b522a717a9cb7264d02efc665	Settings: Show Duck RKP refusals, retry delay and health
+221629b3d1168a92c8a0cd5f1d579c11ae2aa514	Settings: TrickyStore: Save the keybox for another phone
+215a8ec3bc5730f14e26e00cd69bf507e031e164	Settings: TrickyStore: Export the generated Duck RKP keybox
+1d714ed7bf25bf8ce020fd6012920af4659e97aa	Settings: PlayIntegrityFix: Fix crash when leaving screen during fetch
+930916830ea874c34c850fb303265041ae14cd6e	Settings: PixelProps: Keep an empty target list empty
+d249031cb15f3472345983950f6efdefafcb6360	Settings: spoof: Add prop to make TrickyStore and PIF optional [4/4]
+c9fc69c3dbdca456baa2285718cb7bd99881b14f	Settings: display: Explicitly bind OnPreferenceChangeListener on LauncherSearchBarPreferenceController
+d0bfc15b6be1b3b8dbdfa8ab5d84c24be77851aa	Settings: PlayIntegrityFix: Show Play Store fingerprint spoof as on by default
+3800387e28d50bc6b03a6dbc8d6d2c2f905b7eb0	Settings: PlayIntegrityFix: Account for Google Pay build spoofing
+dad8979974c425f388871d57a633ecc39a864470	Settings: Hide unsupported 5 GHz hotspot speed option
+d613b6ee32608f40de9fd72c90e014b263e6a97c	Settings: IsolationPolicy: Clarify summary description
+13447ed09e68b1bf46f1b5de604f566b8550d145	Settings: Implement Now Playing [2/2]
+67ec6638d8ef1d0629ea7d733e0c5c4966d95b7a	Settings: Restore built-in Now Playing UI and avoid GMS key collision
+e01bc72975b657c64ec26284745c81b61cb1a8cf	Settings: Suppress dynamic Google Now Playing dashboard tiles
+dfe2f6ca6aba650f5b4393270786bf9614e79066	Settings: Show dynamic device name in Software updates
+84af8cae0d0c7e259c8f3268015ad922d8688241	Settings: NowPlaying: Launch PixelNowPlaying UI and drop duplicate lock toggles
+0972aa7f1932b3f44606f8ff3920a66c8fda5e87	Settings: gestures: Add Show IME button space toggle
+e47aa0501ad9c65ebf4ef59950ea024ff08954c1	Settings: Support flashlight and custom app on double-press power action
+cc06c3c2fe5705cadd1bfaa337c825d2029a222b	Settings: Add Disable Qs Tile in secure lock screen
+9379e5fe77733e240d1953184c10390bfa6cd854	Settings: Add Pocket Mode
