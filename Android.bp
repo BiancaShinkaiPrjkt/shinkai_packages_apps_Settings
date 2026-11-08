@@ -64,6 +64,7 @@ android_library {
         // External dependencies
         "androidx.compose.runtime_runtime-livedata",
         "androidx.credentials_credentials",
+        "androidx.dynamicanimation_dynamicanimation",
         "androidx.lifecycle_lifecycle-livedata-ktx",
         "androidx.navigation_navigation-fragment-ktx",
         "androidx.slice_slice-builders",
@@ -132,6 +133,7 @@ android_library {
         "dynamiccolors",
         "com.android.text.flags-aconfig-java",
         "custom-preference",
+        "ax_compose",
     ],
 
     plugins: [
