@@ -523,6 +523,7 @@
     <string name="pif_no_devices_found">No devices found</string>
     <string name="pif_patch_age">Patch %1$s \u00b7 %2$dd old</string>
     <string name="pif_recommended_suffix">Recommended</string>
+    <string name="pif_device_suggested">%1$s · Suggested</string>
     <string name="pif_reset_advanced_message">Reset all advanced spoofing options to their defaults? The current fingerprint is kept.</string>
     <string name="pif_reset_advanced_title">Reset advanced spoofing</string>
     <string name="pif_select_device">Select device</string>
