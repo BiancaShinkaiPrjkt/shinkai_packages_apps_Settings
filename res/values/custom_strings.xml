@@ -624,6 +624,7 @@
     <string name="ts_invalid_patch_date">Invalid date format. Use YYYY-MM-DD</string>
     <string name="ts_keybox_deleted">Keybox deleted</string>
     <string name="ts_keybox_imported">Keybox imported successfully</string>
+    <string name="ts_keybox_extract_failed">Could not read a keybox from that file: %s</string>
     <string name="ts_keybox_installed">Keybox installed</string>
     <string name="ts_keybox_management">Keybox management</string>
     <string name="ts_manage_target_apps">Manage target apps</string>
