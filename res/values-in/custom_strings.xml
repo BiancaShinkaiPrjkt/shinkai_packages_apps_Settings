@@ -15,4 +15,9 @@
     <string name="isolation_policy_empty">Tidak ada aplikasi yang cocok</string>
     <string name="isolation_policy_loading">Memuat aplikasi terpasang…</string>
     <string name="isolation_policy_applied">Diterapkan ke %1$s</string>
+
+    <!-- TrickyStore Export -->
+    <string name="action_export">Ekspor</string>
+    <string name="ts_keybox_exported">Keybox tersimpan</string>
+    <string name="ts_keybox_extract_failed">Tidak dapat membaca keybox dari berkas tersebut: %s</string>
 </resources>
