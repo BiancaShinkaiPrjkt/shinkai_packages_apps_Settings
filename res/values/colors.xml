@@ -336,4 +336,7 @@
    <!-- Shinkai Light Logo -->
    <color name="shinkai_logo_accent">@android:color/system_accent1_600</color>
 
+   <!-- Bianca Light Logo Highlight (Monet Dynamic) -->
+   <color name="bianca_logo_highlight">@android:color/system_accent1_200</color>
+
 </resources>
