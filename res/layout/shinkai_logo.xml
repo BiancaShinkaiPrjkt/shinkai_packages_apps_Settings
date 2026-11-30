@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!--
-  Copyright (C) 2026 Shinkai Project
+  Copyright (C) 2026 Bianca Project
 
   Licensed under the Apache License, Version 2.0 (the "License");
   you may not use this file except in compliance with the License.
@@ -13,7 +13,7 @@
   WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
   See the License for the specific language governing permissions and
   limitations under the License.
-  -->
+-->
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
@@ -27,22 +27,60 @@
     android:clickable="false">
 
     <ImageView
-        android:layout_width="22dp"
-        android:layout_height="46dp"
-        android:src="@drawable/ic_shinkai_logo"
+        android:layout_width="68dp"
+        android:layout_height="68dp"
+        android:src="@drawable/bianca"
         android:scaleType="fitCenter"
         android:contentDescription="@null"
-        android:clickable="false"/>
+        android:clickable="false" />
 
-    <TextView
+    <LinearLayout
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
-        android:layout_marginStart="16dp"
-        android:text="Shinkai Project"
-        android:textSize="34sp"
-        android:fontFamily="@font/product_sans_bold"
-        android:textColor="?android:attr/textColorPrimary"
-        android:includeFontPadding="false"
-        android:clickable="false"/>
+        android:layout_marginStart="14dp"
+        android:orientation="horizontal"
+        android:gravity="center_vertical"
+        android:clickable="false">
+
+        <FrameLayout
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:clickable="false">
+
+            <View
+                android:layout_width="match_parent"
+                android:layout_height="14dp"
+                android:layout_gravity="bottom"
+                android:layout_marginBottom="2dp"
+                android:background="@drawable/bg_bianca_highlight"
+                android:clickable="false" />
+
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:paddingStart="4dp"
+                android:paddingEnd="4dp"
+                android:text="Bianca"
+                android:textSize="32sp"
+                android:letterSpacing="-0.025"
+                android:fontFamily="google-sans-medium"
+                android:textStyle="bold"
+                android:textColor="?android:attr/textColorPrimary"
+                android:includeFontPadding="false"
+                android:clickable="false" />
+        </FrameLayout>
+
+        <TextView
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginStart="6dp"
+            android:text="Project"
+            android:textSize="32sp"
+            android:letterSpacing="-0.02"
+            android:fontFamily="google-sans"
+            android:textColor="?android:attr/textColorSecondary"
+            android:includeFontPadding="false"
+            android:clickable="false" />
+    </LinearLayout>
 
 </LinearLayout>
