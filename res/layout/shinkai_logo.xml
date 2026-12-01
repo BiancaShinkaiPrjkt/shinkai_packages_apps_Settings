@@ -26,13 +26,29 @@
     android:selectable="false"
     android:clickable="false">
 
-    <ImageView
+    <FrameLayout
         android:layout_width="68dp"
         android:layout_height="68dp"
-        android:src="@drawable/bianca"
-        android:scaleType="fitCenter"
-        android:contentDescription="@null"
-        android:clickable="false" />
+        android:clickable="false">
+
+        <ImageView
+            android:layout_width="match_parent"
+            android:layout_height="match_parent"
+            android:src="@drawable/bianca"
+            android:scaleType="fitCenter"
+            android:contentDescription="@null"
+            android:clickable="false" />
+
+        <ImageView
+            android:layout_width="match_parent"
+            android:layout_height="match_parent"
+            android:src="@drawable/bianca_hair_mask"
+            android:tint="@color/bianca_hair_tint"
+            android:tintMode="multiply"
+            android:scaleType="fitCenter"
+            android:contentDescription="@null"
+            android:clickable="false" />
+    </FrameLayout>
 
     <LinearLayout
         android:layout_width="wrap_content"

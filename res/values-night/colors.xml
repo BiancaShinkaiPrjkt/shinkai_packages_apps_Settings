@@ -130,5 +130,6 @@
 
     <!-- Bianca Dark Logo Highlight (Monet Dynamic) -->
     <color name="bianca_logo_highlight">@android:color/system_accent1_700</color>
+    <color name="bianca_hair_tint">@android:color/system_accent1_200</color>
 </resources>
 
