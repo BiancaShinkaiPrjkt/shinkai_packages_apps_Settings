@@ -95,4 +95,16 @@
     <!-- Flash SMS -->
     <string name="disable_flash_sms_title">Disable Flash SMS</string>
     <string name="disable_flash_sms_summary">Converts full-screen flash messages into standard text SMS.</string>
+
+    <!-- Wi-Fi Acceleration -->
+    <string name="wifi_acceleration_title">Wi-Fi acceleration</string>
+    <string name="wifi_acceleration_summary_off">Off</string>
+    <string name="wifi_acceleration_summary_dual">Dual-band Wi-Fi active</string>
+    <string name="wifi_acceleration_summary_cellular">Wi-Fi + Mobile data boost active</string>
+    <string name="wifi_acceleration_summary_both">Dual-band Wi-Fi and Mobile data boost active</string>
+    <string name="wifi_acceleration_dual_wifi_title">Dual-band Wi-Fi</string>
+    <string name="wifi_acceleration_dual_wifi_summary">Connect to two saved Wi-Fi networks on different bands (2.4 GHz + 5/6 GHz) simultaneously</string>
+    <string name="wifi_acceleration_cellular_boost_title">Wi-Fi + Mobile data boost</string>
+    <string name="wifi_acceleration_cellular_boost_summary">Keep mobile data active alongside Wi-Fi for faster failover and dual-path acceleration</string>
+    <string name="wifi_acceleration_footer">Dual-band Wi-Fi requires two saved networks on separate frequency bands (2.4 GHz and 5/6 GHz). Wi-Fi + Mobile data boost may consume mobile data and slightly increase battery usage.</string>
 </resources>

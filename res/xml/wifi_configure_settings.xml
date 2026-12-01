@@ -47,6 +47,12 @@
         settings:controller="com.android.settings.wifi.CellularFallbackPreferenceController" />
 
     <Preference
+        android:key="wifi_acceleration"
+        android:title="@string/wifi_acceleration_title"
+        android:fragment="com.android.settings.wifi.WifiAccelerationFragment"
+        settings:controller="com.android.settings.wifi.WifiAccelerationPreferenceController" />
+
+    <Preference
         android:key="install_credentials"
         android:title="@string/wifi_install_credentials"/>
 
