@@ -245,6 +245,7 @@ import com.android.settings.webview.WebViewAppPicker;
 import com.android.settings.wfd.WifiDisplaySettings;
 import com.android.settings.wifi.ConfigureWifiSettings;
 import com.android.settings.wifi.WifiAPITest;
+import com.android.settings.wifi.WifiAccelerationFragment;
 import com.android.settings.wifi.WifiInfo;
 import com.android.settings.wifi.calling.WifiCallingDisclaimerFragment;
 import com.android.settings.wifi.calling.WifiCallingSettings;
@@ -409,7 +410,8 @@ public class SettingsGateway {
         IccLockSettings.class.getName(),
         TestingSettings.class.getName(),
         WifiAPITest.class.getName(),
-        WifiInfo.class.getName(),
+        WifiAccelerationFragment.class.getName(),
+            WifiInfo.class.getName(),
         MainClear.class.getName(),
         MainClearConfirm.class.getName(),
         ResetDashboardFragment.class.getName(),
