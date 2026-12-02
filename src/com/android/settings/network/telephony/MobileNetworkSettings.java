@@ -59,11 +59,15 @@ import com.android.settings.network.telephony.cdma.CdmaSystemSelectPreferenceCon
 import com.android.settings.network.telephony.gsm.AutoSelectPreferenceController;
 import com.android.settings.network.telephony.gsm.OpenNetworkSelectPagePreferenceController;
 import com.android.settings.network.telephony.satellite.SatelliteSettingPreferenceController;
+import com.android.settings.network.telephony.satellite.SatelliteSettingsPreferenceCategoryController;
 import com.android.settings.network.telephony.wificalling.CrossSimCallingViewModel;
 import com.android.settings.search.BaseSearchIndexProvider;
+import com.android.settings.security.simprotection.MobileNetworkProtectSimPreferenceController;
 import com.android.settings.utils.SubIdBundleUtils;
+import com.android.settings.widget.PreferenceCategoryController;
 import com.android.settings.wifi.WifiPickerTrackerHelper;
 import com.android.settingslib.core.AbstractPreferenceController;
+import com.android.settingslib.drawer.Tile;
 import com.android.settingslib.metadata.ValidatedKeyParameters;
 import com.android.settingslib.mobile.dataservice.MobileNetworkInfoEntity;
 import com.android.settingslib.mobile.dataservice.SubscriptionInfoEntity;
@@ -312,6 +316,11 @@ public class MobileNetworkSettings extends AbstractMobileNetworkSettings impleme
         if (satelliteSettingPreferenceController != null) {
             satelliteSettingPreferenceController.initialize(mSubId);
         }
+        final SatelliteSettingsPreferenceCategoryController satelliteCategoryController = use(
+                SatelliteSettingsPreferenceCategoryController.class);
+        if (satelliteCategoryController != null) {
+            satelliteCategoryController.init(mSubId);
+        }
 
         use(ApnPreferenceController.class).init(mSubId);
         use(CarrierPreferenceController.class).init(mSubId);
@@ -338,6 +347,12 @@ public class MobileNetworkSettings extends AbstractMobileNetworkSettings impleme
                         .addListener(openNetworkSelectPagePreferenceController);
         use(NetworkPreferenceCategoryController.class).init(mSubId)
                 .setChildren(Arrays.asList(autoSelectPreferenceController));
+        final MobileNetworkProtectSimPreferenceController protectSimPreferenceController =
+                use(MobileNetworkProtectSimPreferenceController.class);
+        if (protectSimPreferenceController != null) {
+            use(PreferenceCategoryController.class).setChildren(
+                    Arrays.asList(protectSimPreferenceController));
+        }
         mCdmaSystemSelectPreferenceController = use(CdmaSystemSelectPreferenceController.class);
         mCdmaSystemSelectPreferenceController.init(getPreferenceManager(), mSubId);
         mCdmaSubscriptionPreferenceController = use(CdmaSubscriptionPreferenceController.class);
@@ -359,7 +374,7 @@ public class MobileNetworkSettings extends AbstractMobileNetworkSettings impleme
         final ConvertToEsimPreferenceController convertToEsimPreferenceController =
                 use(ConvertToEsimPreferenceController.class);
         if (convertToEsimPreferenceController != null) {
-            convertToEsimPreferenceController.init(mSubId, mSubscriptionInfoEntity);
+            convertToEsimPreferenceController.init(mSubId);
         }
 
         List<AbstractPreferenceController> subscriptionPreferenceControllers =
@@ -610,6 +625,17 @@ public class MobileNetworkSettings extends AbstractMobileNetworkSettings impleme
             }
         }
         onSubscriptionDetailChanged();
+    }
+
+    @Override
+    protected boolean displayTile(Tile tile) {
+        if (!super.displayTile(tile) || mSubId == SubscriptionManager.INVALID_SUBSCRIPTION_ID) {
+            return false;
+        }
+
+        final Intent intent = tile.getIntent();
+        intent.putExtra(Settings.EXTRA_SUB_ID, mSubId);
+        return true;
     }
 
     @Override

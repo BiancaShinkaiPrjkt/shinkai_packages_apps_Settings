@@ -43,9 +43,12 @@ import android.provider.Settings.Global;
 import android.provider.Settings.System;
 import android.service.notification.ZenModeConfig;
 import android.util.Log;
+import android.view.MotionEvent;
+import android.view.View;
 
 import androidx.annotation.Nullable;
 import androidx.annotation.RawRes;
+import androidx.annotation.VisibleForTesting;
 
 import com.android.internal.annotations.GuardedBy;
 import com.android.internal.os.SomeArgs;
@@ -60,7 +63,8 @@ import java.util.concurrent.TimeUnit;
 /**
  * Turns a {@link Slider} into a volume control.
  */
-public class SliderVolumizer implements OnSliderTouchListener, OnChangeListener, Handler.Callback {
+public class SliderVolumizer implements OnSliderTouchListener, OnChangeListener,
+        View.OnTouchListener, Handler.Callback {
     private static final String TAG = "SliderVolumizer";
 
     public interface Callback {
@@ -132,6 +136,7 @@ public class SliderVolumizer implements OnSliderTouchListener, OnChangeListener,
     private int mLastProgress = -1;
     private boolean mMuted;
     private Slider mSlider;
+    private boolean mTouchCancelled;
     private int mVolumeBeforeMute = -1;
     private int mRingerMode;
     private int mZenMode;
@@ -280,9 +285,12 @@ public class SliderVolumizer implements OnSliderTouchListener, OnChangeListener,
     public void setSlider(Slider slider) {
         if (mSlider != null) {
             mSlider.clearOnChangeListeners();
+            mSlider.clearOnSliderTouchListeners();
+            mSlider.setOnTouchListener(null);
         }
         mSlider = slider;
         mSlider.clearOnChangeListeners();
+        mSlider.clearOnSliderTouchListeners();
         Log.e("SliderDbg", "setSlider stream=" + mStreamType
                 + " max=" + mMaxStreamVolume
                 + " sliderFrom=" + mSlider.getValueFrom()
@@ -299,6 +307,7 @@ public class SliderVolumizer implements OnSliderTouchListener, OnChangeListener,
         updateSliderState();
         mSlider.addOnChangeListener(this);
         mSlider.addOnSliderTouchListener(this);
+        mSlider.setOnTouchListener(this);
     }
 
     private boolean isZenMuted() {
@@ -469,8 +478,11 @@ public class SliderVolumizer implements OnSliderTouchListener, OnChangeListener,
         if (mDeviceHasProductStrategies) {
             unregisterVolumeGroupCb();
         }
-        mSlider.clearOnChangeListeners();
-        mSlider.clearOnSliderTouchListeners();
+        if (mSlider != null) {
+            mSlider.clearOnChangeListeners();
+            mSlider.clearOnSliderTouchListeners();
+            mSlider.setOnTouchListener(null);
+        }
         mHandler.getLooper().quitSafely();
         mHandler = null;
         mVolumeObserver = null;
@@ -516,17 +528,43 @@ public class SliderVolumizer implements OnSliderTouchListener, OnChangeListener,
                 isDelay() ? SET_STREAM_VOLUME_DELAY_MS : 0);
     }
 
+    @Override
+    public boolean onTouch(View v, MotionEvent event) {
+        switch (event.getActionMasked()) {
+            case MotionEvent.ACTION_DOWN:
+                mTouchCancelled = false;
+                break;
+            case MotionEvent.ACTION_CANCEL:
+                mTouchCancelled = true;
+                break;
+        }
+        return false;
+    }
+
+    @Override
     public void onStartTrackingTouch(Slider slider) {
+        mTouchCancelled = false;
         if (mCallback != null) {
             mCallback.onStartTrackingTouch(this);
         }
     }
 
+    @Override
     public void onStopTrackingTouch(Slider slider) {
-        postStartSample();
+        if (!mTouchCancelled) {
+            postStartSample();
+        } else {
+            postStopSample();
+        }
+        mTouchCancelled = false;
         if (mCallback != null) {
             mCallback.onStopTrackingTouch(this);
         }
+    }
+
+    @VisibleForTesting
+    boolean isTouchCancelled() {
+        return mTouchCancelled;
     }
 
     public boolean isSamplePlaying() {

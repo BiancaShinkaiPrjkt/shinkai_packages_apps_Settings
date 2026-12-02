@@ -22,6 +22,8 @@ import static android.view.flags.Flags.sensitiveContentAppProtectionApi;
 
 import android.app.Activity;
 import android.app.settings.SettingsEnums;
+import android.app.supervision.SupervisionManager;
+import android.app.supervision.flags.Flags;
 import android.content.BroadcastReceiver;
 import android.content.ContentResolver;
 import android.content.Context;
@@ -36,6 +38,7 @@ import android.os.Looper;
 import android.os.SystemProperties;
 import android.os.UserManager;
 import android.provider.Settings;
+import android.util.Log;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
@@ -55,6 +58,8 @@ import com.android.settings.dashboard.RestrictedDashboardFragment;
 import com.android.settings.development.autofill.AutofillCategoryController;
 import com.android.settings.development.autofill.AutofillLoggingLevelPreferenceController;
 import com.android.settings.development.autofill.AutofillResetOptionsPreferenceController;
+import com.android.settings.development.bluetooth.A2dpHwOffloadPreferenceController;
+import com.android.settings.development.bluetooth.LeAudioHwOffloadPreferenceController;
 import com.android.settings.development.desktopexperience.DesktopExperiencePreferenceController;
 import com.android.settings.development.desktopexperience.DesktopModePreferenceController;
 import com.android.settings.development.desktopexperience.DesktopModeSecondaryDisplayPreferenceController;
@@ -84,7 +89,7 @@ import java.util.List;
 @SearchIndexable(forTarget = SearchIndexable.ALL & ~SearchIndexable.ARC)
 public class DevelopmentSettingsDashboardFragment extends RestrictedDashboardFragment
         implements OnCheckedChangeListener, OemUnlockDialogHost, AdbDialogHost,
-        AdbClearKeysDialogHost, LogPersistDialogHost,
+        AdbWirelessDialogHost, AdbClearKeysDialogHost, LogPersistDialogHost,
         NfcRebootDialog.OnNfcRebootDialogConfirmedListener {
 
     private static final String TAG = "DevSettingsDashboard";
@@ -191,7 +196,8 @@ public class DevelopmentSettingsDashboardFragment extends RestrictedDashboardFra
                             Toast.LENGTH_SHORT)
                     .show();
             finish();
-        } else if (!DevelopmentSettingsEnabler.isDevelopmentSettingsEnabled(context)) {
+        } else if ((!Flags.enableDevOptionsRestrictionOverride() || icicle == null)
+                && !DevelopmentSettingsEnabler.isDevelopmentSettingsEnabled(context)) {
             Toast.makeText(context, R.string.dev_settings_disabled_warning, Toast.LENGTH_SHORT)
                     .show();
             finish();
@@ -251,6 +257,40 @@ public class DevelopmentSettingsDashboardFragment extends RestrictedDashboardFra
     }
 
     @Override
+    public void onDestroy() {
+        super.onDestroy();
+
+        Activity activity = getActivity();
+        if (Flags.enableDevOptionsRestrictionOverride()
+                && activity != null
+                && !activity.isChangingConfigurations()
+                && !DevelopmentSettingsEnabler.isDevelopmentSettingsEnabled(activity)) {
+            // TODO(b/538283722): Fix  edge case of settings crashing after toggling off dev options
+            reapplySupervisionRestrictionIfEnabled();
+        }
+    }
+
+    private void reapplySupervisionRestrictionIfEnabled() {
+        Activity activity = getActivity();
+        if (activity == null) {
+            return;
+        }
+        SupervisionManager supervisionManager =
+                activity.getSystemService(SupervisionManager.class);
+        if (supervisionManager != null) {
+            final int userId = activity.getUserId();
+            try {
+                if (supervisionManager.isSupervisionEnabledForUser(userId)) {
+                    supervisionManager.setUserRestrictionForUser(
+                             userId, UserManager.DISALLOW_DEBUGGING_FEATURES, true);
+                }
+            } catch (RuntimeException e) {
+                Log.e(TAG, "Failed to reapply supervision restriction", e);
+            }
+        }
+    }
+
+    @Override
     public int getMetricsCategory() {
         return SettingsEnums.DEVELOPMENT;
     }
@@ -279,12 +319,12 @@ public class DevelopmentSettingsDashboardFragment extends RestrictedDashboardFra
                     EnableDevelopmentSettingWarningDialog.show(this /* host */);
                 }
             } else {
-                final BluetoothA2dpHwOffloadPreferenceController a2dpController =
+                final A2dpHwOffloadPreferenceController a2dpController =
                         getDevelopmentOptionsController(
-                                BluetoothA2dpHwOffloadPreferenceController.class);
-                final BluetoothLeAudioHwOffloadPreferenceController leAudioController =
+                                A2dpHwOffloadPreferenceController.class);
+                final LeAudioHwOffloadPreferenceController leAudioController =
                         getDevelopmentOptionsController(
-                                BluetoothLeAudioHwOffloadPreferenceController.class);
+                                LeAudioHwOffloadPreferenceController.class);
                 final NfcSnoopLogPreferenceController nfcSnoopLogController =
                         getDevelopmentOptionsController(
                                 NfcSnoopLogPreferenceController.class);
@@ -342,6 +382,20 @@ public class DevelopmentSettingsDashboardFragment extends RestrictedDashboardFra
         final AdbPreferenceController controller = getDevelopmentOptionsController(
                 AdbPreferenceController.class);
         controller.onAdbDialogDismissed();
+    }
+
+    @Override
+    public void onEnableAdbWirelessDialogConfirmed() {
+        final AdbWirelessDebuggingPreferenceController controller = getDevelopmentOptionsController(
+                AdbWirelessDebuggingPreferenceController.class);
+        controller.onAdbWirelessDialogConfirmed();
+    }
+
+    @Override
+    public void onEnableAdbWirelessDialogDismissed() {
+        final AdbWirelessDebuggingPreferenceController controller = getDevelopmentOptionsController(
+                AdbWirelessDebuggingPreferenceController.class);
+        controller.onAdbWirelessDialogDismissed();
     }
 
     @Override
@@ -523,6 +577,7 @@ public class DevelopmentSettingsDashboardFragment extends RestrictedDashboardFra
                 "bluetooth_development_settings"));
         controllers.add(new OemUnlockPreferenceController(context, activity, fragment));
         controllers.add(new Enable16kPagesPreferenceController(context, fragment));
+        controllers.add(new DisableUserspaceAoaPreferenceController(context, fragment));
         controllers.add(new PictureColorModePreferenceController(context, lifecycle));
         controllers.add(new WebViewAppPreferenceController(context));
         controllers.add(new WebViewDevUiPreferenceController(context));
@@ -533,6 +588,8 @@ public class DevelopmentSettingsDashboardFragment extends RestrictedDashboardFra
         controllers.add(new ClearAdbKeysPreferenceController(context, fragment));
         controllers.add(new AdbWirelessDebuggingPreferenceController(context, lifecycle));
         controllers.add(new AdbRootPreferenceController(context, fragment));
+        controllers.add(new AdbWirelessDebuggingPreferenceController(context, fragment,
+                lifecycle));
         controllers.add(new AdbAuthorizationTimeoutPreferenceController(context));
         controllers.add(new LocalTerminalPreferenceController(context));
         controllers.add(new LinuxTerminalPreferenceController(context));
@@ -625,7 +682,6 @@ public class DevelopmentSettingsDashboardFragment extends RestrictedDashboardFra
         controllers.add(new GrammaticalGenderPreferenceController(context));
         controllers.add(new SensitiveContentProtectionPreferenceController(context));
         controllers.add(new ShadeDisplayAwarenessPreferenceController(context));
-        controllers.add(new TextCursorBlinkRatePreferenceController(context));
 
         return controllers;
     }
