@@ -28,6 +28,13 @@
             android:title="@string/play_integrity_fix_title"
             android:summary="@string/play_integrity_fix_summary"
             android:fragment="com.android.settings.system.spoofing.PlayIntegrityFix" />
+
+        <!-- Hide My Applist -->
+        <Preference
+            android:key="spoof_hide_applist_enabled"
+            android:title="@string/hide_applist_title"
+            android:summary="@string/hide_applist_summary"
+            android:fragment="com.android.settings.system.spoofing.HideAppListSettings" />
     </PreferenceCategory>
 
     <!-- Device Identity -->
