@@ -228,4 +228,36 @@
     <string name="power_insight_none">None</string>
     <string name="power_insight_percent_value"><xliff:g id="percent" example="80">%1$d</xliff:g>%%</string>
     <string name="power_insight_placeholder_dash">—</string>
+
+    <!-- NFC Access Card -->
+    <string name="nfc_access_card_title">NFC Access Card</string>
+    <string name="nfc_access_card_subtitle">Emulate unencrypted 13.56 MHz NFC access card UIDs</string>
+    <string name="nfc_access_card_default_mode_summary">Default mode (Random UID)</string>
+    <string name="nfc_access_card_default_mode_desc">Using system-assigned random UID for NFC card emulation</string>
+    <string name="nfc_access_card_nfc_off_title">NFC is turned off</string>
+    <string name="nfc_access_card_nfc_off_body">Turn on NFC to scan physical cards or apply UID emulation</string>
+    <string name="nfc_access_card_enable_nfc">Enable NFC</string>
+    <string name="nfc_access_card_active_title">Active emulation</string>
+    <string name="nfc_access_card_applying">Applying…</string>
+    <string name="nfc_access_card_custom_uid">Custom UID</string>
+    <string name="nfc_access_card_stop_emulation">Stop emulation (Random UID)</string>
+    <string name="nfc_access_card_scan">Scan card</string>
+    <string name="nfc_access_card_add_manual">+ Add manual</string>
+    <string name="nfc_access_card_saved_title">Saved cards</string>
+    <string name="nfc_access_card_empty_title">No saved cards</string>
+    <string name="nfc_access_card_empty_body">Scan an access card or add a UID manually to get started</string>
+    <string name="nfc_access_card_unnamed">Unnamed card</string>
+    <string name="nfc_access_card_scan_title">Scan NFC card</string>
+    <string name="nfc_access_card_scan_body">Hold your 13.56 MHz NFC-A access card against the back of your device</string>
+    <string name="nfc_access_card_save_scanned_title">Save scanned card</string>
+    <string name="nfc_access_card_add_manual_title">Add access card</string>
+    <string name="nfc_access_card_name_label">Card name</string>
+    <string name="nfc_access_card_name_hint">e.g. Office badge</string>
+    <string name="nfc_access_card_uid_label">UID (Hex)</string>
+    <string name="nfc_access_card_uid_hint">8, 14, or 20 hex characters (e.g. 04:A1:B2:C3)</string>
+    <string name="nfc_access_card_sak_label">SAK (optional)</string>
+    <string name="nfc_access_card_save">Save</string>
+    <string name="nfc_access_card_delete_title">Delete card?</string>
+    <string name="nfc_access_card_delete_message">Remove \"%1$s\" from saved access cards?</string>
+    <string name="nfc_access_card_delete_confirm">Delete</string>
 </resources>
