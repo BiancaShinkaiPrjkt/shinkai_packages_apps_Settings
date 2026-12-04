@@ -18,7 +18,15 @@ import android.os.Looper
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
+import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.animateColorAsState
+import androidx.compose.animation.animateContentSize
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.scaleIn
+import androidx.compose.animation.scaleOut
+import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -53,12 +61,14 @@ import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
-import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.material3.ContainedLoadingIndicator
+import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
+import androidx.compose.material3.LoadingIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
@@ -86,7 +96,9 @@ import androidx.compose.ui.unit.dp
 import com.android.internal.logging.nano.MetricsProto.MetricsEvent
 import com.android.settings.R
 import com.android.settings.SettingsPreferenceFragment
+import com.android.settings.security.applock.ExpressiveAnimatedVisibility
 import com.android.settings.security.applock.ExpressiveTheme
+import com.android.settings.security.applock.expressiveButtonShapes
 import com.android.settingslib.spa.framework.theme.SettingsSpace
 
 private val SAK_OPTIONS = listOf(
@@ -188,6 +200,7 @@ class NfcAccessCardSettings : SettingsPreferenceFragment() {
     }
 }
 
+@OptIn(ExperimentalMaterial3ExpressiveApi::class)
 @Composable
 private fun NfcAccessCardScreen(
     onReapplyNfc: (onFinished: () -> Unit) -> Unit,
@@ -277,7 +290,7 @@ private fun NfcAccessCardScreen(
 
         // 2. Conditional NFC is turned off card
         item(key = "nfc_off") {
-            AnimatedVisibility(visible = !isNfcEnabled) {
+            ExpressiveAnimatedVisibility(visible = !isNfcEnabled) {
                 NfcDisabledCard(
                     onEnableClick = { nfcAdapter?.enable() },
                 )
@@ -305,7 +318,7 @@ private fun NfcAccessCardScreen(
                     onClick = { showScanDialog = true },
                     enabled = isNfcEnabled && !isApplying,
                     modifier = Modifier.weight(1f),
-                    shape = RoundedCornerShape(16.dp),
+                    shapes = expressiveButtonShapes(),
                     contentPadding = PaddingValues(vertical = 14.dp, horizontal = 12.dp),
                 ) {
                     Icon(
@@ -485,6 +498,7 @@ private fun HeroBannerCard() {
     }
 }
 
+@OptIn(ExperimentalMaterial3ExpressiveApi::class)
 @Composable
 private fun NfcDisabledCard(onEnableClick: () -> Unit) {
     Card(
@@ -528,7 +542,7 @@ private fun NfcDisabledCard(onEnableClick: () -> Unit) {
                     containerColor = MaterialTheme.colorScheme.error,
                     contentColor = MaterialTheme.colorScheme.onError,
                 ),
-                shape = RoundedCornerShape(14.dp),
+                shapes = expressiveButtonShapes(),
             ) {
                 Text(stringResource(R.string.nfc_access_card_enable_nfc))
             }
@@ -536,6 +550,7 @@ private fun NfcDisabledCard(onEnableClick: () -> Unit) {
     }
 }
 
+@OptIn(ExperimentalMaterial3ExpressiveApi::class)
 @Composable
 private fun ActiveEmulationCard(
     activeUid: String,
@@ -545,16 +560,26 @@ private fun ActiveEmulationCard(
     onStopEmulation: () -> Unit,
 ) {
     val isActive = activeUid.isNotEmpty()
+    val cardContainer by animateColorAsState(
+        targetValue = if (isActive) {
+            MaterialTheme.colorScheme.secondaryContainer.copy(alpha = 0.45f)
+        } else {
+            MaterialTheme.colorScheme.surfaceContainerLow
+        },
+        animationSpec = MaterialTheme.motionScheme.defaultEffectsSpec(),
+        label = "activeCardContainer",
+    )
     Card(
         shape = RoundedCornerShape(20.dp),
         colors = CardDefaults.cardColors(
-            containerColor = MaterialTheme.colorScheme.surfaceContainerLow,
+            containerColor = cardContainer,
         ),
         modifier = Modifier.fillMaxWidth(),
     ) {
         Column(
             modifier = Modifier
                 .fillMaxWidth()
+                .animateContentSize(animationSpec = MaterialTheme.motionScheme.defaultSpatialSpec())
                 .padding(16.dp),
             verticalArrangement = Arrangement.spacedBy(12.dp),
         ) {
@@ -568,15 +593,12 @@ private fun ActiveEmulationCard(
                     style = MaterialTheme.typography.labelLarge,
                     color = MaterialTheme.colorScheme.primary,
                 )
-                if (isApplying) {
+                ExpressiveAnimatedVisibility(visible = isApplying) {
                     Row(
                         verticalAlignment = Alignment.CenterVertically,
                         horizontalArrangement = Arrangement.spacedBy(6.dp),
                     ) {
-                        CircularProgressIndicator(
-                            modifier = Modifier.size(14.dp),
-                            strokeWidth = 2.dp,
-                        )
+                        LoadingIndicator(modifier = Modifier.size(16.dp))
                         Text(
                             text = stringResource(R.string.nfc_access_card_applying),
                             style = MaterialTheme.typography.labelSmall,
@@ -586,74 +608,86 @@ private fun ActiveEmulationCard(
                 }
             }
 
-            if (!isActive) {
-                Row(verticalAlignment = Alignment.CenterVertically) {
-                    Icon(
-                        imageVector = Icons.Rounded.Contactless,
-                        contentDescription = null,
-                        tint = MaterialTheme.colorScheme.onSurfaceVariant,
-                    )
-                    Spacer(Modifier.width(12.dp))
-                    Column {
-                        Text(
-                            text = stringResource(R.string.nfc_access_card_default_mode_summary),
-                            style = MaterialTheme.typography.titleMedium,
-                            fontWeight = FontWeight.Medium,
+            AnimatedContent(
+                targetState = isActive,
+                transitionSpec = {
+                    fadeIn(MaterialTheme.motionScheme.defaultEffectsSpec()) togetherWith
+                        fadeOut(MaterialTheme.motionScheme.fastEffectsSpec())
+                },
+                label = "activeEmulationState",
+            ) { emulatingStatic ->
+                if (!emulatingStatic) {
+                    Row(verticalAlignment = Alignment.CenterVertically) {
+                        Icon(
+                            imageVector = Icons.Rounded.Contactless,
+                            contentDescription = null,
+                            tint = MaterialTheme.colorScheme.onSurfaceVariant,
                         )
-                        Text(
-                            text = stringResource(R.string.nfc_access_card_default_mode_desc),
-                            style = MaterialTheme.typography.bodySmall,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant,
-                        )
+                        Spacer(Modifier.width(12.dp))
+                        Column {
+                            Text(
+                                text = stringResource(R.string.nfc_access_card_default_mode_summary),
+                                style = MaterialTheme.typography.titleMedium,
+                                fontWeight = FontWeight.Medium,
+                            )
+                            Text(
+                                text = stringResource(R.string.nfc_access_card_default_mode_desc),
+                                style = MaterialTheme.typography.bodySmall,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                            )
+                        }
                     }
-                }
-            } else {
-                Row(verticalAlignment = Alignment.CenterVertically) {
-                    Icon(
-                        imageVector = Icons.Rounded.CheckCircle,
-                        contentDescription = null,
-                        tint = MaterialTheme.colorScheme.primary,
-                    )
-                    Spacer(Modifier.width(12.dp))
-                    Column(modifier = Modifier.weight(1f)) {
-                        Text(
-                            text = activeCard?.name?.takeIf { it.isNotBlank() }
-                                ?: stringResource(R.string.nfc_access_card_custom_uid),
-                            style = MaterialTheme.typography.titleMedium,
-                            fontWeight = FontWeight.SemiBold,
-                        )
-                        Text(
-                            text = buildString {
-                                append("UID: ${NfcAccessCardStore.formatUid(activeUid)}")
-                                if (activeSak.isNotEmpty()) {
-                                    append("  •  SAK: $activeSak")
-                                }
-                            },
-                            style = MaterialTheme.typography.bodyMedium,
-                            fontFamily = FontFamily.Monospace,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant,
-                        )
+                } else {
+                    Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                        Row(verticalAlignment = Alignment.CenterVertically) {
+                            Icon(
+                                imageVector = Icons.Rounded.CheckCircle,
+                                contentDescription = null,
+                                tint = MaterialTheme.colorScheme.primary,
+                            )
+                            Spacer(Modifier.width(12.dp))
+                            Column(modifier = Modifier.weight(1f)) {
+                                Text(
+                                    text = activeCard?.name?.takeIf { it.isNotBlank() }
+                                        ?: stringResource(R.string.nfc_access_card_custom_uid),
+                                    style = MaterialTheme.typography.titleMedium,
+                                    fontWeight = FontWeight.SemiBold,
+                                )
+                                Text(
+                                    text = buildString {
+                                        append("UID: ${NfcAccessCardStore.formatUid(activeUid)}")
+                                        if (activeSak.isNotEmpty()) {
+                                            append("  •  SAK: $activeSak")
+                                        }
+                                    },
+                                    style = MaterialTheme.typography.bodyMedium,
+                                    fontFamily = FontFamily.Monospace,
+                                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                )
+                            }
+                        }
+                        OutlinedButton(
+                            onClick = onStopEmulation,
+                            enabled = !isApplying,
+                            modifier = Modifier.fillMaxWidth(),
+                            shape = RoundedCornerShape(14.dp),
+                        ) {
+                            Icon(
+                                imageVector = Icons.Rounded.StopCircle,
+                                contentDescription = null,
+                                modifier = Modifier.size(18.dp),
+                            )
+                            Spacer(Modifier.width(8.dp))
+                            Text(stringResource(R.string.nfc_access_card_stop_emulation))
+                        }
                     }
-                }
-                OutlinedButton(
-                    onClick = onStopEmulation,
-                    enabled = !isApplying,
-                    modifier = Modifier.fillMaxWidth(),
-                    shape = RoundedCornerShape(14.dp),
-                ) {
-                    Icon(
-                        imageVector = Icons.Rounded.StopCircle,
-                        contentDescription = null,
-                        modifier = Modifier.size(18.dp),
-                    )
-                    Spacer(Modifier.width(8.dp))
-                    Text(stringResource(R.string.nfc_access_card_stop_emulation))
                 }
             }
         }
     }
 }
 
+@OptIn(ExperimentalMaterial3ExpressiveApi::class)
 @Composable
 private fun SavedCardsCard(
     cards: List<NfcAccessCard>,
@@ -673,6 +707,7 @@ private fun SavedCardsCard(
         Column(
             modifier = Modifier
                 .fillMaxWidth()
+                .animateContentSize(animationSpec = MaterialTheme.motionScheme.defaultSpatialSpec())
                 .padding(vertical = 16.dp),
         ) {
             Text(
@@ -731,6 +766,7 @@ private fun SavedCardsCard(
     }
 }
 
+@OptIn(ExperimentalMaterial3ExpressiveApi::class)
 @Composable
 private fun SavedCardRow(
     card: NfcAccessCard,
@@ -739,6 +775,24 @@ private fun SavedCardRow(
     onClick: () -> Unit,
     onDeleteClick: () -> Unit,
 ) {
+    val badgeBg by animateColorAsState(
+        targetValue = if (isSelected) {
+            MaterialTheme.colorScheme.primaryContainer
+        } else {
+            MaterialTheme.colorScheme.surfaceContainerHighest
+        },
+        animationSpec = MaterialTheme.motionScheme.fastEffectsSpec(),
+        label = "savedRowBadgeBg",
+    )
+    val badgeTint by animateColorAsState(
+        targetValue = if (isSelected) {
+            MaterialTheme.colorScheme.primary
+        } else {
+            MaterialTheme.colorScheme.onSurfaceVariant
+        },
+        animationSpec = MaterialTheme.motionScheme.fastEffectsSpec(),
+        label = "savedRowBadgeTint",
+    )
     Row(
         modifier = Modifier
             .fillMaxWidth()
@@ -750,20 +804,13 @@ private fun SavedCardRow(
             modifier = Modifier
                 .size(40.dp)
                 .clip(CircleShape)
-                .background(
-                    if (isSelected) MaterialTheme.colorScheme.primaryContainer
-                    else MaterialTheme.colorScheme.surfaceContainerHighest
-                ),
+                .background(badgeBg),
             contentAlignment = Alignment.Center,
         ) {
             Icon(
                 imageVector = if (isSelected) Icons.Rounded.CheckCircle else Icons.Rounded.CreditCard,
                 contentDescription = null,
-                tint = if (isSelected) {
-                    MaterialTheme.colorScheme.primary
-                } else {
-                    MaterialTheme.colorScheme.onSurfaceVariant
-                },
+                tint = badgeTint,
                 modifier = Modifier.size(20.dp),
             )
         }
@@ -789,6 +836,22 @@ private fun SavedCardRow(
                 overflow = TextOverflow.Ellipsis,
             )
         }
+        AnimatedVisibility(
+            visible = isSelected,
+            enter = fadeIn(MaterialTheme.motionScheme.fastEffectsSpec()) +
+                scaleIn(MaterialTheme.motionScheme.fastSpatialSpec()),
+            exit = fadeOut(MaterialTheme.motionScheme.fastEffectsSpec()) +
+                scaleOut(MaterialTheme.motionScheme.fastSpatialSpec()),
+        ) {
+            Icon(
+                imageVector = Icons.Rounded.CheckCircle,
+                contentDescription = null,
+                tint = MaterialTheme.colorScheme.primary,
+                modifier = Modifier
+                    .padding(end = 4.dp)
+                    .size(18.dp),
+            )
+        }
         IconButton(
             onClick = onDeleteClick,
             enabled = enabled,
@@ -802,6 +865,7 @@ private fun SavedCardRow(
     }
 }
 
+@OptIn(ExperimentalMaterial3ExpressiveApi::class)
 @Composable
 private fun ScanCardDialog(
     nfcAdapter: NfcAdapter?,
@@ -863,19 +927,19 @@ private fun ScanCardDialog(
                     text = stringResource(R.string.nfc_access_card_scan_body),
                     style = MaterialTheme.typography.bodyMedium,
                 )
-                CircularProgressIndicator(modifier = Modifier.size(28.dp))
+                ContainedLoadingIndicator()
             }
         },
         confirmButton = {},
         dismissButton = {
-            TextButton(onClick = onDismiss) {
+            TextButton(onClick = onDismiss, shapes = expressiveButtonShapes()) {
                 Text(stringResource(android.R.string.cancel))
             }
         },
     )
 }
 
-@OptIn(ExperimentalLayoutApi::class)
+@OptIn(ExperimentalLayoutApi::class, ExperimentalMaterial3ExpressiveApi::class)
 @Composable
 private fun SaveCardDialog(
     initialUid: String,
@@ -963,12 +1027,13 @@ private fun SaveCardDialog(
             Button(
                 onClick = { onSave(name, uidInput, selectedSak, atqa) },
                 enabled = canSave,
+                shapes = expressiveButtonShapes(),
             ) {
                 Text(stringResource(R.string.nfc_access_card_save))
             }
         },
         dismissButton = {
-            TextButton(onClick = onDismiss) {
+            TextButton(onClick = onDismiss, shapes = expressiveButtonShapes()) {
                 Text(stringResource(android.R.string.cancel))
             }
         },

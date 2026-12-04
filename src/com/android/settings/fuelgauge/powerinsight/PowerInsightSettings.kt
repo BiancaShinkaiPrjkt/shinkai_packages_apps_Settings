@@ -19,7 +19,8 @@ import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.annotation.StringRes
 import androidx.compose.animation.AnimatedContent
-import androidx.compose.animation.core.tween
+import androidx.compose.animation.animateColorAsState
+import androidx.compose.animation.animateContentSize
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.animation.slideInHorizontally
@@ -37,8 +38,9 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.BatteryChargingFull
 import androidx.compose.material.icons.filled.PowerSettingsNew
 import androidx.compose.material.icons.filled.Warning
-import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.material3.ContainedLoadingIndicator
 import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.PrimaryTabRow
 import androidx.compose.material3.Scaffold
@@ -64,7 +66,7 @@ import androidx.fragment.app.Fragment
 import androidx.lifecycle.ViewModelProvider
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.android.settings.R
-import com.android.settingslib.spa.framework.theme.SettingsTheme
+import com.android.settings.security.applock.ExpressiveTheme
 
 class PowerInsightSettings : Fragment() {
 
@@ -85,7 +87,7 @@ class PowerInsightSettings : Fragment() {
         setViewCompositionStrategy(ViewCompositionStrategy.DisposeOnViewTreeLifecycleDestroyed)
         val viewModel = ViewModelProvider(this@PowerInsightSettings)[PowerInsightViewModel::class.java]
         setContent {
-            SettingsTheme {
+            ExpressiveTheme {
                 PowerInsightAccentTheme {
                     PowerInsightRoot(viewModel)
                 }
@@ -101,7 +103,7 @@ private enum class PowerInsightTab(@StringRes val labelRes: Int) {
     Settings(R.string.power_insight_tab_settings),
 }
 
-@OptIn(ExperimentalMaterial3Api::class)
+@OptIn(ExperimentalMaterial3Api::class, ExperimentalMaterial3ExpressiveApi::class)
 @Composable
 fun PowerInsightRoot(viewModel: PowerInsightViewModel) {
     val state by viewModel.state.collectAsStateWithLifecycle()
@@ -136,81 +138,101 @@ fun PowerInsightRoot(viewModel: PowerInsightViewModel) {
         ringtonePicker.launch(intent)
     }
 
-    if (showSessionDetails) {
-        BackHandler { showSessionDetails = false }
-        SessionDetailsScreen(
-            stats = state.stats,
-            onBack = { showSessionDetails = false },
-        )
-        return
-    }
+    BackHandler(enabled = showSessionDetails) { showSessionDetails = false }
 
-    Scaffold(containerColor = Color.Transparent) { padding ->
-        Column(
-            modifier = Modifier
-                .nestedScroll(rememberNestedScrollInteropConnection())
-                .fillMaxSize()
-                .padding(padding),
-        ) {
-            MonitorHeroCard(
-                enabled = state.monitoringEnabled,
-                serviceAvailable = state.serviceAvailable,
-                charging = state.stats.isCharging,
-                onToggle = viewModel::setEnabled,
-                modifier = Modifier.padding(horizontal = 16.dp, vertical = 8.dp),
-            )
-
-            PrimaryTabRow(
-                selectedTabIndex = selectedTab,
-                containerColor = Color.Transparent,
-                divider = {},
-                modifier = Modifier.padding(horizontal = 8.dp),
-            ) {
-                PowerInsightTab.entries.forEachIndexed { index, tab ->
-                    Tab(
-                        selected = selectedTab == index,
-                        onClick = { selectedTab = index },
-                        text = { Text(stringResource(tab.labelRes)) },
-                    )
-                }
+    AnimatedContent(
+        targetState = showSessionDetails,
+        transitionSpec = {
+            val spatial = MaterialTheme.motionScheme.defaultSpatialSpec<androidx.compose.ui.unit.IntOffset>()
+            val effectsIn = MaterialTheme.motionScheme.defaultEffectsSpec<Float>()
+            val effectsOut = MaterialTheme.motionScheme.fastEffectsSpec<Float>()
+            if (targetState) {
+                (slideInHorizontally(spatial) { it / 6 } + fadeIn(effectsIn)) togetherWith
+                    (slideOutHorizontally(spatial) { -it / 6 } + fadeOut(effectsOut))
+            } else {
+                (slideInHorizontally(spatial) { -it / 6 } + fadeIn(effectsIn)) togetherWith
+                    (slideOutHorizontally(spatial) { it / 6 } + fadeOut(effectsOut))
             }
-
-            when {
-                state.loading -> LoadingPane(Modifier.weight(1f))
-                !state.serviceAvailable -> ServiceUnavailablePane(Modifier.weight(1f))
-                else -> AnimatedContent(
-                    targetState = selectedTab,
-                    transitionSpec = {
-                        val forward = targetState > initialState
-                        val shift: (Int) -> Int = { full -> full / 8 }
-                        (
-                            slideInHorizontally(tween(220)) {
-                                if (forward) shift(it) else -shift(it)
-                            } + fadeIn(tween(160))
-                            ) togetherWith (
-                            slideOutHorizontally(tween(220)) {
-                                if (forward) -shift(it) else shift(it)
-                            } + fadeOut(tween(120))
-                            )
-                    },
-                    label = "tabContent",
+        },
+        label = "sessionDetails",
+    ) { inDetails ->
+        if (inDetails) {
+            SessionDetailsScreen(
+                stats = state.stats,
+                onBack = { showSessionDetails = false },
+            )
+        } else {
+            Scaffold(containerColor = Color.Transparent) { padding ->
+                Column(
                     modifier = Modifier
-                        .weight(1f)
-                        .fillMaxWidth(),
-                ) { tab ->
-                    when (PowerInsightTab.entries[tab]) {
-                        PowerInsightTab.Live -> RealtimeScreen(
-                            state = state,
-                            onOpenHealth = { showHealthDialog = true },
-                            onOpenSession = { showSessionDetails = true },
-                        )
-                        PowerInsightTab.History -> HistoryScreen(state.history)
-                        PowerInsightTab.Apps -> AppsScreen(state.apps)
-                        PowerInsightTab.Settings -> PowerInsightConfigScreen(
-                            state = state,
-                            viewModel = viewModel,
-                            onPickSound = launchRingtonePicker,
-                        )
+                        .nestedScroll(rememberNestedScrollInteropConnection())
+                        .fillMaxSize()
+                        .padding(padding),
+                ) {
+                    MonitorHeroCard(
+                        enabled = state.monitoringEnabled,
+                        serviceAvailable = state.serviceAvailable,
+                        charging = state.stats.isCharging,
+                        onToggle = viewModel::setEnabled,
+                        modifier = Modifier.padding(horizontal = 16.dp, vertical = 8.dp),
+                    )
+
+                    PrimaryTabRow(
+                        selectedTabIndex = selectedTab,
+                        containerColor = Color.Transparent,
+                        divider = {},
+                        modifier = Modifier.padding(horizontal = 8.dp),
+                    ) {
+                        PowerInsightTab.entries.forEachIndexed { index, tab ->
+                            Tab(
+                                selected = selectedTab == index,
+                                onClick = { selectedTab = index },
+                                text = { Text(stringResource(tab.labelRes)) },
+                            )
+                        }
+                    }
+
+                    when {
+                        state.loading -> LoadingPane(Modifier.weight(1f))
+                        !state.serviceAvailable -> ServiceUnavailablePane(Modifier.weight(1f))
+                        else -> AnimatedContent(
+                            targetState = selectedTab,
+                            transitionSpec = {
+                                val forward = targetState > initialState
+                                val spatial = MaterialTheme.motionScheme.defaultSpatialSpec<androidx.compose.ui.unit.IntOffset>()
+                                val effectsIn = MaterialTheme.motionScheme.defaultEffectsSpec<Float>()
+                                val effectsOut = MaterialTheme.motionScheme.fastEffectsSpec<Float>()
+                                val shift: (Int) -> Int = { full -> full / 8 }
+                                (
+                                    slideInHorizontally(spatial) {
+                                        if (forward) shift(it) else -shift(it)
+                                    } + fadeIn(effectsIn)
+                                    ) togetherWith (
+                                    slideOutHorizontally(spatial) {
+                                        if (forward) -shift(it) else shift(it)
+                                    } + fadeOut(effectsOut)
+                                    )
+                            },
+                            label = "tabContent",
+                            modifier = Modifier
+                                .weight(1f)
+                                .fillMaxWidth(),
+                        ) { tab ->
+                            when (PowerInsightTab.entries[tab]) {
+                                PowerInsightTab.Live -> RealtimeScreen(
+                                    state = state,
+                                    onOpenHealth = { showHealthDialog = true },
+                                    onOpenSession = { showSessionDetails = true },
+                                )
+                                PowerInsightTab.History -> HistoryScreen(state.history)
+                                PowerInsightTab.Apps -> AppsScreen(state.apps)
+                                PowerInsightTab.Settings -> PowerInsightConfigScreen(
+                                    state = state,
+                                    viewModel = viewModel,
+                                    onPickSound = launchRingtonePicker,
+                                )
+                            }
+                        }
                     }
                 }
             }
@@ -225,6 +247,7 @@ fun PowerInsightRoot(viewModel: PowerInsightViewModel) {
     }
 }
 
+@OptIn(ExperimentalMaterial3ExpressiveApi::class)
 @Composable
 private fun MonitorHeroCard(
     enabled: Boolean,
@@ -233,33 +256,47 @@ private fun MonitorHeroCard(
     onToggle: (Boolean) -> Unit,
     modifier: Modifier = Modifier,
 ) {
-    val badgeContainer = when {
-        !enabled -> MaterialTheme.colorScheme.surfaceContainerHighest
-        charging -> accents.chargeContainer
-        else -> MaterialTheme.colorScheme.primaryContainer
-    }
-    val badgeContent = when {
-        !enabled -> MaterialTheme.colorScheme.onSurfaceVariant
-        charging -> accents.charge
-        else -> MaterialTheme.colorScheme.onPrimaryContainer
-    }
+    val badgeContainer by animateColorAsState(
+        targetValue = when {
+            !enabled -> MaterialTheme.colorScheme.surfaceContainerHighest
+            charging -> accents.chargeContainer
+            else -> MaterialTheme.colorScheme.primaryContainer
+        },
+        animationSpec = MaterialTheme.motionScheme.defaultEffectsSpec(),
+        label = "badgeContainer",
+    )
+    val badgeContent by animateColorAsState(
+        targetValue = when {
+            !enabled -> MaterialTheme.colorScheme.onSurfaceVariant
+            charging -> accents.charge
+            else -> MaterialTheme.colorScheme.onPrimaryContainer
+        },
+        animationSpec = MaterialTheme.motionScheme.defaultEffectsSpec(),
+        label = "badgeContent",
+    )
     val status = when {
         !serviceAvailable -> stringResource(R.string.power_insight_status_service_unavailable)
         !enabled -> stringResource(R.string.power_insight_status_paused)
         charging -> stringResource(R.string.power_insight_status_charging)
         else -> stringResource(R.string.power_insight_status_active)
     }
-    val statusColor = when {
-        !serviceAvailable -> MaterialTheme.colorScheme.error
-        !enabled -> MaterialTheme.colorScheme.onSurfaceVariant
-        charging -> accents.charge
-        else -> MaterialTheme.colorScheme.primary
-    }
+    val statusColor by animateColorAsState(
+        targetValue = when {
+            !serviceAvailable -> MaterialTheme.colorScheme.error
+            !enabled -> MaterialTheme.colorScheme.onSurfaceVariant
+            charging -> accents.charge
+            else -> MaterialTheme.colorScheme.primary
+        },
+        animationSpec = MaterialTheme.motionScheme.defaultEffectsSpec(),
+        label = "statusColor",
+    )
 
     Surface(
         shape = PowerInsightShapes.hero,
         color = MaterialTheme.colorScheme.surfaceContainerLow,
-        modifier = modifier.fillMaxWidth(),
+        modifier = modifier
+            .fillMaxWidth()
+            .animateContentSize(animationSpec = MaterialTheme.motionScheme.defaultSpatialSpec()),
     ) {
         Row(
             modifier = Modifier
@@ -283,11 +320,20 @@ private fun MonitorHeroCard(
                     text = stringResource(R.string.power_insight_title),
                     style = PowerInsightType.tileMetric,
                 )
-                Text(
-                    text = status,
-                    style = MaterialTheme.typography.bodyMedium,
-                    color = statusColor,
-                )
+                AnimatedContent(
+                    targetState = status,
+                    transitionSpec = {
+                        fadeIn(MaterialTheme.motionScheme.fastEffectsSpec()) togetherWith
+                            fadeOut(MaterialTheme.motionScheme.fastEffectsSpec())
+                    },
+                    label = "heroStatus",
+                ) { text ->
+                    Text(
+                        text = text,
+                        style = MaterialTheme.typography.bodyMedium,
+                        color = statusColor,
+                    )
+                }
             }
             Spacer(Modifier.width(12.dp))
             PowerInsightSwitch(
@@ -299,6 +345,7 @@ private fun MonitorHeroCard(
     }
 }
 
+@OptIn(ExperimentalMaterial3ExpressiveApi::class)
 @Composable
 private fun LoadingPane(modifier: Modifier = Modifier) {
     Box(
@@ -307,7 +354,7 @@ private fun LoadingPane(modifier: Modifier = Modifier) {
             .padding(32.dp),
         contentAlignment = Alignment.Center,
     ) {
-        CircularProgressIndicator()
+        ContainedLoadingIndicator()
     }
 }
 
