@@ -37,7 +37,7 @@ class NfcAccessCardTileService : TileService() {
             updateTile()
             return
         }
-        unlockAndRun { showCardPickerDialog() }
+        showCardPickerDialog()
     }
 
     private fun updateTile() {
@@ -109,15 +109,17 @@ class NfcAccessCardTileService : TileService() {
                 dialogInterface.dismiss()
             }
             .setNeutralButton(R.string.nfc_access_card_tile_manage) { _, _ ->
-                val intent = Intent(this, Settings.NfcAccessCardActivity::class.java)
-                    .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TOP)
-                val pendingIntent = PendingIntent.getActivity(
-                    this,
-                    0,
-                    intent,
-                    PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE,
-                )
-                startActivityAndCollapse(pendingIntent)
+                unlockAndRun {
+                    val intent = Intent(this, Settings.NfcAccessCardActivity::class.java)
+                        .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TOP)
+                    val pendingIntent = PendingIntent.getActivity(
+                        this,
+                        0,
+                        intent,
+                        PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE,
+                    )
+                    startActivityAndCollapse(pendingIntent)
+                }
             }
             .setNegativeButton(android.R.string.cancel, null)
             .create()

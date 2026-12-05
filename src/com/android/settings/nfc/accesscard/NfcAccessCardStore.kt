@@ -10,6 +10,7 @@ import android.content.ComponentName
 import android.content.Context
 import android.content.Intent
 import android.content.IntentFilter
+import android.content.pm.PackageManager
 import android.nfc.NfcAdapter
 import android.os.Handler
 import android.os.Looper
@@ -35,6 +36,8 @@ object NfcAccessCardStore {
     private const val PROP_CE_UID = "persist.nfc.ce_uid"
     private const val PROP_CE_SAK = "persist.nfc.ce_sak"
     private const val NFC_REAPPLY_TIMEOUT_MS = 3500L
+    private const val LAUNCHER_ALIAS_CLASS =
+        "com.android.settings.nfc.accesscard.NfcAccessCardLauncherActivity"
 
     private val VALID_UID_LENGTHS = setOf(8, 14, 20)
     private val HEX_REGEX = Regex("^[0-9A-Fa-f]+$")
@@ -208,5 +211,25 @@ object NfcAccessCardStore {
                 ComponentName(appContext, NfcAccessCardTileService::class.java),
             )
         }
+    }
+
+    fun isLauncherIconEnabled(context: Context): Boolean {
+        val component = ComponentName(context.packageName, LAUNCHER_ALIAS_CLASS)
+        return context.packageManager.getComponentEnabledSetting(component) ==
+            PackageManager.COMPONENT_ENABLED_STATE_ENABLED
+    }
+
+    fun setLauncherIconEnabled(context: Context, enabled: Boolean) {
+        val component = ComponentName(context.packageName, LAUNCHER_ALIAS_CLASS)
+        val newState = if (enabled) {
+            PackageManager.COMPONENT_ENABLED_STATE_ENABLED
+        } else {
+            PackageManager.COMPONENT_ENABLED_STATE_DISABLED
+        }
+        context.packageManager.setComponentEnabledSetting(
+            component,
+            newState,
+            PackageManager.DONT_KILL_APP,
+        )
     }
 }

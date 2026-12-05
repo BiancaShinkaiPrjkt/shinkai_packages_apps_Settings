@@ -9,9 +9,6 @@ import android.content.BroadcastReceiver
 import android.content.Context
 import android.content.Intent
 import android.content.IntentFilter
-import android.content.pm.ShortcutInfo
-import android.content.pm.ShortcutManager
-import android.graphics.drawable.Icon
 import android.nfc.NfcAdapter
 import android.nfc.Tag
 import android.nfc.tech.NfcA
@@ -21,7 +18,6 @@ import android.os.Looper
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
-import android.widget.Toast
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.animateColorAsState
@@ -53,7 +49,7 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.Add
-import androidx.compose.material.icons.rounded.AddToHomeScreen
+import androidx.compose.material.icons.rounded.Apps
 import androidx.compose.material.icons.rounded.CheckCircle
 import androidx.compose.material.icons.rounded.Contactless
 import androidx.compose.material.icons.rounded.CreditCard
@@ -78,6 +74,7 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Surface
+import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
@@ -100,7 +97,6 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.android.internal.logging.nano.MetricsProto.MetricsEvent
 import com.android.settings.R
-import com.android.settings.Settings
 import com.android.settings.SettingsPreferenceFragment
 import com.android.settings.security.applock.ExpressiveAnimatedVisibility
 import com.android.settings.security.applock.ExpressiveTheme
@@ -312,45 +308,54 @@ private fun NfcAccessCardScreen(
             }
         }
 
-        // 4b. Pin to Home screen shortcut
-        item(key = "pin_shortcut") {
-            OutlinedButton(
-                onClick = {
-                    val shortcutManager = context.getSystemService(ShortcutManager::class.java)
-                    if (shortcutManager != null && shortcutManager.isRequestPinShortcutSupported) {
-                        val shortcut = ShortcutInfo.Builder(context, "nfc_access_cards_shortcut")
-                            .setShortLabel(context.getString(R.string.nfc_access_card_shortcut_label))
-                            .setLongLabel(context.getString(R.string.nfc_access_card_title))
-                            .setIcon(Icon.createWithResource(context, R.drawable.ic_nfc))
-                            .setIntent(
-                                Intent(context, Settings.NfcAccessCardActivity::class.java)
-                                    .setAction(Intent.ACTION_VIEW)
-                            )
-                            .build()
-                        shortcutManager.requestPinShortcut(shortcut, null)
-                    } else {
-                        Toast.makeText(
-                            context,
-                            R.string.nfc_access_card_pin_unsupported,
-                            Toast.LENGTH_SHORT,
-                        ).show()
-                    }
-                },
+        // 4b. Show in launcher app drawer toggle
+        item(key = "show_in_launcher") {
+            var showInLauncher by remember {
+                mutableStateOf(NfcAccessCardStore.isLauncherIconEnabled(context))
+            }
+            Surface(
+                shape = RoundedCornerShape(20.dp),
+                color = MaterialTheme.colorScheme.surfaceContainerLow,
                 modifier = Modifier.fillMaxWidth(),
-                shape = RoundedCornerShape(16.dp),
-                contentPadding = PaddingValues(vertical = 12.dp, horizontal = 16.dp),
             ) {
-                Icon(
-                    imageVector = Icons.Rounded.AddToHomeScreen,
-                    contentDescription = null,
-                    modifier = Modifier.size(18.dp),
-                )
-                Spacer(Modifier.width(8.dp))
-                Text(
-                    text = stringResource(R.string.nfc_access_card_pin_shortcut),
-                    maxLines = 1,
-                    overflow = TextOverflow.Ellipsis,
-                )
+                Row(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .clickable {
+                            val next = !showInLauncher
+                            showInLauncher = next
+                            NfcAccessCardStore.setLauncherIconEnabled(context, next)
+                        }
+                        .padding(horizontal = 16.dp, vertical = 14.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(12.dp),
+                ) {
+                    Icon(
+                        imageVector = Icons.Rounded.Apps,
+                        contentDescription = null,
+                        tint = MaterialTheme.colorScheme.primary,
+                        modifier = Modifier.size(22.dp),
+                    )
+                    Column(modifier = Modifier.weight(1f)) {
+                        Text(
+                            text = stringResource(R.string.nfc_access_card_show_in_launcher),
+                            style = MaterialTheme.typography.titleSmall,
+                            color = MaterialTheme.colorScheme.onSurface,
+                        )
+                        Text(
+                            text = stringResource(R.string.nfc_access_card_show_in_launcher_summary),
+                            style = MaterialTheme.typography.bodySmall,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        )
+                    }
+                    Switch(
+                        checked = showInLauncher,
+                        onCheckedChange = { checked ->
+                            showInLauncher = checked
+                            NfcAccessCardStore.setLauncherIconEnabled(context, checked)
+                        },
+                    )
+                }
             }
         }
 
