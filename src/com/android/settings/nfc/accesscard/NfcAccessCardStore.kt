@@ -5,11 +5,20 @@
 
 package com.android.settings.nfc.accesscard
 
+import android.content.BroadcastReceiver
+import android.content.ComponentName
 import android.content.Context
+import android.content.Intent
+import android.content.IntentFilter
+import android.nfc.NfcAdapter
+import android.os.Handler
+import android.os.Looper
 import android.os.SystemProperties
+import android.service.quicksettings.TileService
 import org.json.JSONArray
 import org.json.JSONObject
 import java.util.UUID
+import java.util.concurrent.atomic.AtomicBoolean
 
 data class NfcAccessCard(
     val id: String = UUID.randomUUID().toString(),
@@ -25,6 +34,7 @@ object NfcAccessCardStore {
     private const val KEY_CARDS = "cards"
     private const val PROP_CE_UID = "persist.nfc.ce_uid"
     private const val PROP_CE_SAK = "persist.nfc.ce_sak"
+    private const val NFC_REAPPLY_TIMEOUT_MS = 3500L
 
     private val VALID_UID_LENGTHS = setOf(8, 14, 20)
     private val HEX_REGEX = Regex("^[0-9A-Fa-f]+$")
@@ -148,5 +158,55 @@ object NfcAccessCardStore {
         val activeSak = getActiveSak()
         return cards.firstOrNull { it.uid == activeUid && it.sak == activeSak }
             ?: cards.firstOrNull { it.uid == activeUid }
+    }
+
+    fun reapplyNfcAdapter(context: Context, onFinished: () -> Unit = {}) {
+        val appContext = context.applicationContext ?: context
+        val adapter = NfcAdapter.getDefaultAdapter(appContext)
+        if (adapter == null || !adapter.isEnabled) {
+            onFinished()
+            return
+        }
+
+        val handler = Handler(Looper.getMainLooper())
+        val completed = AtomicBoolean(false)
+        lateinit var receiver: BroadcastReceiver
+        lateinit var timeoutRunnable: Runnable
+
+        fun finishReapply() {
+            if (!completed.compareAndSet(false, true)) return
+            handler.removeCallbacks(timeoutRunnable)
+            runCatching { appContext.unregisterReceiver(receiver) }
+            adapter.enable()
+            onFinished()
+        }
+
+        receiver = object : BroadcastReceiver() {
+            override fun onReceive(ctx: Context?, intent: Intent?) {
+                if (intent?.action != NfcAdapter.ACTION_ADAPTER_STATE_CHANGED) return
+                val state = intent.getIntExtra(NfcAdapter.EXTRA_ADAPTER_STATE, NfcAdapter.STATE_OFF)
+                if (state == NfcAdapter.STATE_OFF) {
+                    finishReapply()
+                }
+            }
+        }
+        timeoutRunnable = Runnable { finishReapply() }
+
+        appContext.registerReceiver(
+            receiver,
+            IntentFilter(NfcAdapter.ACTION_ADAPTER_STATE_CHANGED),
+        )
+        handler.postDelayed(timeoutRunnable, NFC_REAPPLY_TIMEOUT_MS)
+        adapter.disable()
+    }
+
+    fun notifyTileChanged(context: Context) {
+        val appContext = context.applicationContext ?: context
+        runCatching {
+            TileService.requestListeningState(
+                appContext,
+                ComponentName(appContext, NfcAccessCardTileService::class.java),
+            )
+        }
     }
 }

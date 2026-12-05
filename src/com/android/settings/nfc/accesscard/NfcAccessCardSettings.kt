@@ -9,6 +9,9 @@ import android.content.BroadcastReceiver
 import android.content.Context
 import android.content.Intent
 import android.content.IntentFilter
+import android.content.pm.ShortcutInfo
+import android.content.pm.ShortcutManager
+import android.graphics.drawable.Icon
 import android.nfc.NfcAdapter
 import android.nfc.Tag
 import android.nfc.tech.NfcA
@@ -18,6 +21,7 @@ import android.os.Looper
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
+import android.widget.Toast
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.animateColorAsState
@@ -49,6 +53,7 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.Add
+import androidx.compose.material.icons.rounded.AddToHomeScreen
 import androidx.compose.material.icons.rounded.CheckCircle
 import androidx.compose.material.icons.rounded.Contactless
 import androidx.compose.material.icons.rounded.CreditCard
@@ -95,6 +100,7 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.android.internal.logging.nano.MetricsProto.MetricsEvent
 import com.android.settings.R
+import com.android.settings.Settings
 import com.android.settings.SettingsPreferenceFragment
 import com.android.settings.security.applock.ExpressiveAnimatedVisibility
 import com.android.settings.security.applock.ExpressiveTheme
@@ -109,13 +115,7 @@ private val SAK_OPTIONS = listOf(
     "00" to "00 (Ultralight / NTAG)",
 )
 
-private const val NFC_REAPPLY_TIMEOUT_MS = 3500L
-
 class NfcAccessCardSettings : SettingsPreferenceFragment() {
-
-    private val mainHandler = Handler(Looper.getMainLooper())
-    private var reapplyReceiver: BroadcastReceiver? = null
-    private var reapplyTimeoutRunnable: Runnable? = null
 
     override fun onCreatePreferences(savedInstanceState: Bundle?, rootKey: String?) {}
 
@@ -133,71 +133,15 @@ class NfcAccessCardSettings : SettingsPreferenceFragment() {
         setContent {
             ExpressiveTheme {
                 NfcAccessCardScreen(
-                    onReapplyNfc = ::reapplyNfcAdapter,
+                    onReapplyNfc = { onFinished ->
+                        NfcAccessCardStore.reapplyNfcAdapter(requireContext(), onFinished)
+                    },
                 )
             }
         }
     }
 
-    override fun onDestroy() {
-        super.onDestroy()
-        cleanupReapply()
-    }
-
     override fun getMetricsCategory(): Int = MetricsEvent.VIEW_UNKNOWN
-
-    private fun reapplyNfcAdapter(onFinished: () -> Unit) {
-        val ctx = context ?: run {
-            onFinished()
-            return
-        }
-        val adapter = NfcAdapter.getDefaultAdapter(ctx)
-        if (adapter == null || !adapter.isEnabled) {
-            onFinished()
-            return
-        }
-
-        cleanupReapply()
-
-        var completed = false
-        fun finishReapply() {
-            if (completed) return
-            completed = true
-            cleanupReapply()
-            adapter.enable()
-            onFinished()
-        }
-
-        val receiver = object : BroadcastReceiver() {
-            override fun onReceive(context: Context?, intent: Intent?) {
-                if (intent?.action != NfcAdapter.ACTION_ADAPTER_STATE_CHANGED) return
-                val state = intent.getIntExtra(NfcAdapter.EXTRA_ADAPTER_STATE, NfcAdapter.STATE_OFF)
-                if (state == NfcAdapter.STATE_OFF) {
-                    finishReapply()
-                }
-            }
-        }
-        reapplyReceiver = receiver
-        ctx.registerReceiver(
-            receiver,
-            IntentFilter(NfcAdapter.ACTION_ADAPTER_STATE_CHANGED),
-        )
-
-        val timeout = Runnable { finishReapply() }
-        reapplyTimeoutRunnable = timeout
-        mainHandler.postDelayed(timeout, NFC_REAPPLY_TIMEOUT_MS)
-
-        adapter.disable()
-    }
-
-    private fun cleanupReapply() {
-        reapplyTimeoutRunnable?.let { mainHandler.removeCallbacks(it) }
-        reapplyTimeoutRunnable = null
-        reapplyReceiver?.let { receiver ->
-            runCatching { context?.unregisterReceiver(receiver) }
-        }
-        reapplyReceiver = null
-    }
 }
 
 @OptIn(ExperimentalMaterial3ExpressiveApi::class)
@@ -254,18 +198,26 @@ private fun NfcAccessCardScreen(
     fun activateCard(uid: String, sak: String) {
         NfcAccessCardStore.setActiveEmulation(uid, sak)
         refreshState()
+        NfcAccessCardStore.notifyTileChanged(context)
         if (nfcAdapter?.isEnabled == true) {
             isApplying = true
-            onReapplyNfc { isApplying = false }
+            onReapplyNfc {
+                isApplying = false
+                NfcAccessCardStore.notifyTileChanged(context)
+            }
         }
     }
 
     fun stopEmulation() {
         NfcAccessCardStore.clearActiveEmulation()
         refreshState()
+        NfcAccessCardStore.notifyTileChanged(context)
         if (nfcAdapter?.isEnabled == true) {
             isApplying = true
-            onReapplyNfc { isApplying = false }
+            onReapplyNfc {
+                isApplying = false
+                NfcAccessCardStore.notifyTileChanged(context)
+            }
         }
     }
 
@@ -357,6 +309,48 @@ private fun NfcAccessCardScreen(
                         overflow = TextOverflow.Ellipsis,
                     )
                 }
+            }
+        }
+
+        // 4b. Pin to Home screen shortcut
+        item(key = "pin_shortcut") {
+            OutlinedButton(
+                onClick = {
+                    val shortcutManager = context.getSystemService(ShortcutManager::class.java)
+                    if (shortcutManager != null && shortcutManager.isRequestPinShortcutSupported) {
+                        val shortcut = ShortcutInfo.Builder(context, "nfc_access_cards_shortcut")
+                            .setShortLabel(context.getString(R.string.nfc_access_card_shortcut_label))
+                            .setLongLabel(context.getString(R.string.nfc_access_card_title))
+                            .setIcon(Icon.createWithResource(context, R.drawable.ic_nfc))
+                            .setIntent(
+                                Intent(context, Settings.NfcAccessCardActivity::class.java)
+                                    .setAction(Intent.ACTION_VIEW)
+                            )
+                            .build()
+                        shortcutManager.requestPinShortcut(shortcut, null)
+                    } else {
+                        Toast.makeText(
+                            context,
+                            R.string.nfc_access_card_pin_unsupported,
+                            Toast.LENGTH_SHORT,
+                        ).show()
+                    }
+                },
+                modifier = Modifier.fillMaxWidth(),
+                shape = RoundedCornerShape(16.dp),
+                contentPadding = PaddingValues(vertical = 12.dp, horizontal = 16.dp),
+            ) {
+                Icon(
+                    imageVector = Icons.Rounded.AddToHomeScreen,
+                    contentDescription = null,
+                    modifier = Modifier.size(18.dp),
+                )
+                Spacer(Modifier.width(8.dp))
+                Text(
+                    text = stringResource(R.string.nfc_access_card_pin_shortcut),
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
+                )
             }
         }
 

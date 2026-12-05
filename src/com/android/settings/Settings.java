@@ -1087,6 +1087,10 @@ public class Settings extends SettingsActivity {
         /* empty */
     }
 
+    public static class NfcAccessCardActivity extends SettingsActivity {
+        /* empty */
+    }
+
     public static class BluetoothDeviceDetailActivity extends BluetoothActivity {
         /* empty */
     }

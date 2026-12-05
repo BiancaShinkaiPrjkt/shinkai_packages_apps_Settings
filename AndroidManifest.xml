@@ -5764,6 +5764,31 @@
                        android:value="true" />
         </activity>
 
+        <activity android:name="Settings$NfcAccessCardActivity"
+                  android:exported="true"
+                  android:icon="@drawable/ic_nfc"
+                  android:label="@string/nfc_access_card_title">
+            <intent-filter android:priority="1">
+                <action android:name="android.intent.action.VIEW" />
+                <category android:name="android.intent.category.DEFAULT" />
+            </intent-filter>
+            <meta-data android:name="com.android.settings.FRAGMENT_CLASS"
+                       android:value="com.android.settings.nfc.accesscard.NfcAccessCardSettings" />
+            <meta-data android:name="com.android.settings.HIGHLIGHT_MENU_KEY"
+                       android:value="@string/menu_key_connected_devices"/>
+        </activity>
+
+        <service
+            android:name=".nfc.accesscard.NfcAccessCardTileService"
+            android:label="@string/nfc_access_card_tile_label"
+            android:icon="@drawable/ic_nfc"
+            android:permission="android.permission.BIND_QUICK_SETTINGS_TILE"
+            android:exported="true">
+            <intent-filter>
+                <action android:name="android.service.quicksettings.action.QS_TILE" />
+            </intent-filter>
+        </service>
+
         <activity android:name="Settings$BluetoothDeviceDetailActivity"
                   android:label="@string/device_details_title"
                   android:exported="true"

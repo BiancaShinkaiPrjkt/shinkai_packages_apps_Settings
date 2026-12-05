@@ -260,4 +260,12 @@
     <string name="nfc_access_card_delete_title">Delete card?</string>
     <string name="nfc_access_card_delete_message">Remove \"%1$s\" from saved access cards?</string>
     <string name="nfc_access_card_delete_confirm">Delete</string>
+    <string name="nfc_access_card_pin_shortcut">Pin to Home screen</string>
+    <string name="nfc_access_card_shortcut_label">Access Cards</string>
+    <string name="nfc_access_card_pin_unsupported">Home screen pinning is not supported by your launcher</string>
+    <string name="nfc_access_card_tile_label">Access Card</string>
+    <string name="nfc_access_card_tile_off">Random UID</string>
+    <string name="nfc_access_card_tile_unavailable">NFC unavailable</string>
+    <string name="nfc_access_card_tile_off_option">Off (Random UID)</string>
+    <string name="nfc_access_card_tile_manage">Manage cards</string>
 </resources>
