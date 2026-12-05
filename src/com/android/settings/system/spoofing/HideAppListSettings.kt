@@ -14,6 +14,7 @@ import android.content.pm.ApplicationInfo
 import android.content.pm.PackageManager
 import android.graphics.drawable.Drawable
 import android.os.Bundle
+import android.os.SystemProperties
 import android.os.UserHandle
 import android.provider.Settings
 import android.security.hideapplist.HideAppListPolicy
@@ -44,6 +45,21 @@ import kotlinx.coroutines.cancel
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 
+enum class HmaTab {
+    OVERVIEW,
+    APPS,
+    TEMPLATES,
+    PRESETS,
+}
+
+enum class HmaGlobalToggle {
+    FORCE_MOUNT_DATA,
+    DISABLE_LAUNCH_PROTECTION,
+    PROPLESS_APP_DATA_ISOLATION,
+    PROPLESS_VOLD_ISOLATION,
+    SKIP_SYSTEM_VOLD_ISOLATION,
+}
+
 data class HmaAppItem(
     val packageName: String,
     val label: String,
@@ -52,21 +68,38 @@ data class HmaAppItem(
 )
 
 class HmaUiState {
+    var selectedTab by mutableStateOf(HmaTab.OVERVIEW)
     var enabled by mutableStateOf(false)
+    var blockedCount by mutableStateOf(0L)
+    var appDataIsoProp by mutableStateOf(true)
+    var voldIsoProp by mutableStateOf(false)
+    var fuseEnabled by mutableStateOf(false)
+
+    var forceMountData by mutableStateOf(true)
+    var disableActivityLaunchProtection by mutableStateOf(false)
+    var altAppDataIsolation by mutableStateOf(false)
+    var altVoldAppDataIsolation by mutableStateOf(false)
+    var skipSystemAppDataIsolation by mutableStateOf(true)
+    var defaultConfig by mutableStateOf<AppRule?>(null)
+
     var templates by mutableStateOf<Map<String, Template>>(emptyMap())
     var rules by mutableStateOf<Map<String, AppRule>>(emptyMap())
     var installedApps by mutableStateOf<List<HmaAppItem>>(emptyList())
     var loading by mutableStateOf(true)
     var searchQuery by mutableStateOf("")
+    var showConfiguredOnly by mutableStateOf(false)
     var showSystemApps by mutableStateOf(false)
     var editingApp by mutableStateOf<HmaAppItem?>(null)
     var editingTemplateName by mutableStateOf<String?>(null)
     var showCreateTemplate by mutableStateOf(false)
+    var showDefaultConfigDialog by mutableStateOf(false)
+    var showMeowPresetConfirm by mutableStateOf(false)
     var showResetConfirm by mutableStateOf(false)
 }
 
 /**
- * Native Hide My Applist settings fragment hosting the Material 3 Expressive Compose UI.
+ * Native Hide Applist (HMA-OSS v95) settings fragment hosting the 4-tab
+ * Material 3 Expressive Compose UI.
  */
 class HideAppListSettings : SettingsPreferenceFragment() {
 
@@ -83,8 +116,7 @@ class HideAppListSettings : SettingsPreferenceFragment() {
                         it.bufferedReader(StandardCharsets.UTF_8).readText()
                     } ?: ""
                     val parsed = HideAppListPolicy.parse(ui.enabled, raw)
-                    ui.templates = parsed.templates
-                    ui.rules = parsed.apps
+                    applySnapshotToUi(parsed)
                     persistConfig()
                     toast(getString(R.string.hide_applist_imported))
                 }.onFailure {
@@ -100,9 +132,7 @@ class HideAppListSettings : SettingsPreferenceFragment() {
         if (result.resultCode == Activity.RESULT_OK) {
             result.data?.data?.let { uri ->
                 runCatching {
-                    val json = HideAppListPolicy.toJson(
-                        Snapshot(ui.enabled, ui.templates, ui.rules)
-                    )
+                    val json = HideAppListPolicy.toJson(currentSnapshot())
                     requireContext().contentResolver.openOutputStream(uri)?.use {
                         it.write(json.toByteArray(StandardCharsets.UTF_8))
                     }
@@ -132,10 +162,15 @@ class HideAppListSettings : SettingsPreferenceFragment() {
             ExpressiveTheme {
                 HideAppListContent(
                     ui = ui,
+                    onSelectTab = { ui.selectedTab = it },
                     onToggleMaster = ::setMasterEnabled,
+                    onToggleGlobal = ::setGlobalToggle,
+                    onSaveDefaultConfig = ::saveDefaultConfig,
+                    onApplyMeowPreset = ::applyMeowPreset,
                     onApplyPreset = ::applyPresetTemplate,
                     onSaveTemplate = ::saveTemplate,
                     onDeleteTemplate = ::deleteTemplate,
+                    onToggleAppQuick = ::toggleAppQuick,
                     onSaveAppRule = ::saveAppRule,
                     onDeleteAppRule = ::deleteAppRule,
                     onForceStopApp = ::forceStopPackage,
@@ -149,12 +184,25 @@ class HideAppListSettings : SettingsPreferenceFragment() {
 
     override fun onResume() {
         super.onResume()
+        refreshRuntimeStatus()
         loadInstalledApps()
     }
 
     override fun onDestroy() {
         super.onDestroy()
         scope.cancel()
+    }
+
+    private fun refreshRuntimeStatus() {
+        val resolver = requireContext().contentResolver
+        ui.appDataIsoProp = SystemProperties.getBoolean("persist.zygote.app_data_isolation", true)
+        ui.voldIsoProp = SystemProperties.getBoolean(
+            "persist.sys.vold_app_data_isolation_enabled", false
+        )
+        ui.fuseEnabled = SystemProperties.getBoolean("persist.sys.fuse", false)
+        ui.blockedCount = Settings.Secure.getLongForUser(
+            resolver, Settings.Secure.SPOOF_HIDE_APPLIST_BLOCKED_COUNT, 0L, UserHandle.USER_SYSTEM
+        )
     }
 
     private fun loadFromSettings() {
@@ -165,11 +213,34 @@ class HideAppListSettings : SettingsPreferenceFragment() {
         val raw = Settings.Secure.getStringForUser(
             resolver, Settings.Secure.SPOOF_HIDE_APPLIST_CONFIG, UserHandle.USER_SYSTEM
         )
-        val snap = HideAppListPolicy.parse(enabled, raw)
+        applySnapshotToUi(HideAppListPolicy.parse(enabled, raw))
+        refreshRuntimeStatus()
+    }
+
+    private fun applySnapshotToUi(snap: Snapshot) {
         ui.enabled = snap.enabled
+        ui.forceMountData = snap.forceMountData
+        ui.disableActivityLaunchProtection = snap.disableActivityLaunchProtection
+        ui.altAppDataIsolation = snap.altAppDataIsolation
+        ui.altVoldAppDataIsolation = snap.altVoldAppDataIsolation
+        ui.skipSystemAppDataIsolation = snap.skipSystemAppDataIsolation
+        ui.defaultConfig = snap.defaultConfig
         ui.templates = snap.templates
         ui.rules = snap.apps
     }
+
+    private fun currentSnapshot(): Snapshot = Snapshot(
+        ui.enabled,
+        HideAppListPolicy.SCHEMA_VERSION,
+        ui.forceMountData,
+        ui.disableActivityLaunchProtection,
+        ui.altAppDataIsolation,
+        ui.altVoldAppDataIsolation,
+        ui.skipSystemAppDataIsolation,
+        ui.defaultConfig,
+        ui.templates,
+        ui.rules,
+    )
 
     private fun loadInstalledApps() {
         val pm = requireContext().packageManager
@@ -206,9 +277,45 @@ class HideAppListSettings : SettingsPreferenceFragment() {
         )
     }
 
+    private fun setGlobalToggle(toggle: HmaGlobalToggle, value: Boolean) {
+        when (toggle) {
+            HmaGlobalToggle.FORCE_MOUNT_DATA -> ui.forceMountData = value
+            HmaGlobalToggle.DISABLE_LAUNCH_PROTECTION -> ui.disableActivityLaunchProtection = value
+            HmaGlobalToggle.PROPLESS_APP_DATA_ISOLATION -> ui.altAppDataIsolation = value
+            HmaGlobalToggle.PROPLESS_VOLD_ISOLATION -> ui.altVoldAppDataIsolation = value
+            HmaGlobalToggle.SKIP_SYSTEM_VOLD_ISOLATION -> ui.skipSystemAppDataIsolation = value
+        }
+        persistConfig()
+    }
+
+    private fun saveDefaultConfig(rule: AppRule?) {
+        ui.defaultConfig = rule?.let { HideAppListPolicy.resolveRule(it, ui.templates) }
+        persistConfig()
+    }
+
+    private fun applyMeowPreset() {
+        val installedSet = ui.installedApps.map { it.packageName }.toSet()
+        val preset = HideAppListPolicy.createMeowV10Preset(true, installedSet)
+        val merged = Snapshot(
+            true,
+            HideAppListPolicy.SCHEMA_VERSION,
+            ui.forceMountData,
+            ui.disableActivityLaunchProtection,
+            ui.altAppDataIsolation,
+            ui.altVoldAppDataIsolation,
+            ui.skipSystemAppDataIsolation,
+            preset.defaultConfig,
+            preset.templates,
+            preset.apps,
+        )
+        applySnapshotToUi(merged)
+        setMasterEnabled(true)
+        persistConfig()
+        toast(getString(R.string.hide_applist_meow_applied, merged.apps.size))
+    }
+
     private fun persistConfig() {
-        val snap = Snapshot(ui.enabled, ui.templates, ui.rules)
-        val json = HideAppListPolicy.toJson(snap)
+        val json = HideAppListPolicy.toJson(currentSnapshot())
         Settings.Secure.putStringForUser(
             requireContext().contentResolver,
             Settings.Secure.SPOOF_HIDE_APPLIST_CONFIG,
@@ -245,11 +352,17 @@ class HideAppListSettings : SettingsPreferenceFragment() {
                         remove(oldName)
                         add(trimmed)
                     }
-                    updatedRules[pkg] = AppRule(
-                        rule.enabled, rule.whitelist, rule.excludeSystemApps,
-                        rule.enforceDataIsolation, rule.hideDevSettings,
-                        rule.hideAccessibility, rule.hideIme,
-                        newTpls, rule.extraApps, emptySet(),
+                    updatedRules[pkg] = HideAppListPolicy.resolveRule(
+                        AppRule(
+                            rule.enabled, rule.whitelist, rule.excludeSystemApps,
+                            rule.enforceDataIsolation, rule.excludeVoldIsolation,
+                            rule.invertActivityLaunchProtection, rule.hideInstallationSource,
+                            rule.hideSystemInstallationSource, rule.excludeTargetInstallationSource,
+                            rule.hideDevSettings, rule.hideAccessibility, rule.hideIme,
+                            newTpls, rule.applyPresets, rule.extraApps,
+                            rule.extraOppositeApps, emptySet(),
+                        ),
+                        updatedTemplates,
                     )
                 }
             }
@@ -264,11 +377,17 @@ class HideAppListSettings : SettingsPreferenceFragment() {
         updatedRules.forEach { (pkg, rule) ->
             if (rule.templates.contains(name)) {
                 val newTpls = rule.templates.toMutableSet().apply { remove(name) }
-                updatedRules[pkg] = AppRule(
-                    rule.enabled, rule.whitelist, rule.excludeSystemApps,
-                    rule.enforceDataIsolation, rule.hideDevSettings,
-                    rule.hideAccessibility, rule.hideIme,
-                    newTpls, rule.extraApps, emptySet(),
+                updatedRules[pkg] = HideAppListPolicy.resolveRule(
+                    AppRule(
+                        rule.enabled, rule.whitelist, rule.excludeSystemApps,
+                        rule.enforceDataIsolation, rule.excludeVoldIsolation,
+                        rule.invertActivityLaunchProtection, rule.hideInstallationSource,
+                        rule.hideSystemInstallationSource, rule.excludeTargetInstallationSource,
+                        rule.hideDevSettings, rule.hideAccessibility, rule.hideIme,
+                        newTpls, rule.applyPresets, rule.extraApps,
+                        rule.extraOppositeApps, emptySet(),
+                    ),
+                    updatedTemplates,
                 )
             }
         }
@@ -277,9 +396,42 @@ class HideAppListSettings : SettingsPreferenceFragment() {
         persistConfig()
     }
 
+    private fun toggleAppQuick(app: HmaAppItem, enable: Boolean) {
+        val existing = ui.rules[app.packageName]
+        val nextRule = if (existing != null) {
+            existing.withEnabled(enable)
+        } else if (enable) {
+            val base = ui.defaultConfig
+            if (base != null) {
+                base.withEnabled(true)
+            } else {
+                val defaultTpl = ui.templates.entries
+                    .firstOrNull { !it.value.whitelist }?.key
+                    ?.let { setOf(it) } ?: emptySet()
+                HideAppListPolicy.resolveRule(
+                    AppRule(
+                        true, false, true, false, false, false,
+                        true, true, false, true, true, true,
+                        defaultTpl,
+                        setOf(
+                            HideAppListPolicy.PRESET_ID_ROOT,
+                            HideAppListPolicy.PRESET_ID_XPOSED,
+                            HideAppListPolicy.PRESET_ID_DETECTORS,
+                        ),
+                        emptySet(), emptySet(), emptySet(),
+                    ),
+                    ui.templates,
+                )
+            }
+        } else {
+            return
+        }
+        saveAppRule(app.packageName, nextRule)
+    }
+
     private fun saveAppRule(packageName: String, rule: AppRule) {
         val updated = ui.rules.toMutableMap()
-        updated[packageName] = rule
+        updated[packageName] = HideAppListPolicy.resolveRule(rule, ui.templates)
         ui.rules = updated
         persistConfig()
     }
@@ -301,6 +453,20 @@ class HideAppListSettings : SettingsPreferenceFragment() {
     private fun resetAll() {
         ui.templates = emptyMap()
         ui.rules = emptyMap()
+        ui.defaultConfig = null
+        ui.forceMountData = true
+        ui.disableActivityLaunchProtection = false
+        ui.altAppDataIsolation = false
+        ui.altVoldAppDataIsolation = false
+        ui.skipSystemAppDataIsolation = true
+        ui.blockedCount = 0L
+        Settings.Secure.putLongForUser(
+            requireContext().contentResolver,
+            Settings.Secure.SPOOF_HIDE_APPLIST_BLOCKED_COUNT,
+            0L,
+            UserHandle.USER_SYSTEM,
+        )
+        HideAppListPolicy.setBlockedCount(0L)
         setMasterEnabled(false)
         persistConfig()
         toast(getString(R.string.hide_applist_reset_done))
@@ -319,7 +485,7 @@ class HideAppListSettings : SettingsPreferenceFragment() {
         val intent = Intent(Intent.ACTION_CREATE_DOCUMENT).apply {
             addCategory(Intent.CATEGORY_OPENABLE)
             type = "application/json"
-            putExtra(Intent.EXTRA_TITLE, "hide_my_applist_config.json")
+            putExtra(Intent.EXTRA_TITLE, "hide_my_applist_v95_config.json")
         }
         exportLauncher.launch(intent)
     }
