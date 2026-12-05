@@ -47,6 +47,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.res.stringResource
@@ -62,7 +63,6 @@ import com.android.settings.security.applock.ExpressiveActionRow
 import com.android.settings.security.applock.ExpressiveConfirmDialog
 import com.android.settings.security.applock.ExpressiveGroup
 import com.android.settings.security.applock.ExpressiveNavRow
-import com.android.settings.security.applock.ExpressiveRow
 import com.android.settings.security.applock.ExpressiveScreen
 import com.android.settings.security.applock.ExpressiveSwitchRow
 import com.android.settings.security.applock.ExpressiveTone
@@ -177,17 +177,15 @@ fun HideAppListContent(
     }
 
     ExpressiveScreen {
-        item {
-            HmaTabBar(
-                selected = ui.selectedTab,
-                scopedCount = activeRulesCount,
-                templateCount = ui.templates.size,
-                onSelect = onSelectTab,
-            )
-        }
+        HmaTabBar(
+            selected = ui.selectedTab,
+            scopedCount = activeRulesCount,
+            templateCount = ui.templates.size,
+            onSelect = onSelectTab,
+        )
 
         when (ui.selectedTab) {
-            HmaTab.OVERVIEW -> renderOverviewTab(
+            HmaTab.OVERVIEW -> OverviewTab(
                 ui = ui,
                 scopedCount = activeRulesCount,
                 onToggleMaster = onToggleMaster,
@@ -198,13 +196,13 @@ fun HideAppListContent(
                 onExport = onExport,
                 onRequestReset = { ui.showResetConfirm = true },
             )
-            HmaTab.APPS -> renderAppsTab(
+            HmaTab.APPS -> AppsTab(
                 ui = ui,
                 scopedCount = activeRulesCount,
                 onToggleAppQuick = onToggleAppQuick,
             )
-            HmaTab.TEMPLATES -> renderTemplatesTab(ui = ui)
-            HmaTab.PRESETS -> renderPresetsTab(
+            HmaTab.TEMPLATES -> TemplatesTab(ui = ui)
+            HmaTab.PRESETS -> PresetsTab(
                 onClickMeow = { ui.showMeowPresetConfirm = true },
                 onApplyPreset = onApplyPreset,
                 onImport = onImport,
@@ -257,7 +255,8 @@ private fun HmaTabBar(
     }
 }
 
-private fun androidx.compose.foundation.lazy.LazyListScope.renderOverviewTab(
+@Composable
+private fun OverviewTab(
     ui: HmaUiState,
     scopedCount: Int,
     onToggleMaster: (Boolean) -> Unit,
@@ -268,78 +267,66 @@ private fun androidx.compose.foundation.lazy.LazyListScope.renderOverviewTab(
     onExport: () -> Unit,
     onRequestReset: () -> Unit,
 ) {
-    item {
-        HmaOverviewStatusCard(
-            enabled = ui.enabled,
-            scopedCount = scopedCount,
-            templateCount = ui.templates.size,
-            blockedCount = ui.blockedCount,
-            appDataIsoProp = ui.appDataIsoProp,
-            voldIsoProp = ui.voldIsoProp,
-            fuseEnabled = ui.fuseEnabled,
-            onToggleMaster = onToggleMaster,
-        )
-    }
+    HmaOverviewStatusCard(
+        enabled = ui.enabled,
+        scopedCount = scopedCount,
+        templateCount = ui.templates.size,
+        blockedCount = ui.blockedCount,
+        appDataIsoProp = ui.appDataIsoProp,
+        voldIsoProp = ui.voldIsoProp,
+        fuseEnabled = ui.fuseEnabled,
+        onToggleMaster = onToggleMaster,
+    )
 
-    item {
-        SectionHeader(stringResource(R.string.hide_applist_new_installs_category))
-    }
-    item {
-        val defaultCfg = ui.defaultConfig
-        val defaultSummary = if (defaultCfg == null) {
-            stringResource(R.string.hide_applist_default_config_off)
-        } else {
+    SectionHeader(stringResource(R.string.hide_applist_new_installs_category))
+    val defaultCfg = ui.defaultConfig
+    val defaultSummary = if (defaultCfg == null) {
+        stringResource(R.string.hide_applist_default_config_off)
+    } else {
+        stringResource(
+            R.string.hide_applist_default_config_on,
             stringResource(
-                R.string.hide_applist_default_config_on,
-                stringResource(
-                    if (defaultCfg.whitelist) R.string.hide_applist_mode_whitelist
-                    else R.string.hide_applist_mode_blacklist
-                ),
-                defaultCfg.templates.size,
-                defaultCfg.applyPresets.size,
-            )
-        }
-        OverviewFeatureCard(
-            icon = Icons.Rounded.AutoAwesome,
-            iconBg = MaterialTheme.colorScheme.primaryContainer,
-            iconTint = MaterialTheme.colorScheme.onPrimaryContainer,
-            title = stringResource(R.string.hide_applist_default_config_title),
-            summary = defaultSummary,
-            trailingIcon = Icons.Rounded.Edit,
-            onClick = onOpenDefaultConfig,
-        )
-    }
-
-    item {
-        SectionHeader(stringResource(R.string.hide_applist_presets_backup_category))
-    }
-    item {
-        OverviewFeatureCard(
-            icon = Icons.Rounded.Layers,
-            iconBg = MaterialTheme.colorScheme.tertiaryContainer,
-            iconTint = MaterialTheme.colorScheme.onTertiaryContainer,
-            title = stringResource(R.string.hide_applist_meow_title),
-            summary = stringResource(R.string.hide_applist_meow_summary),
-            trailingIcon = null,
-            onClick = onClickMeow,
-        )
-    }
-    item {
-        ExpressiveActionRow(
-            inset = true,
-            actions = listOf(
-                ExpressiveAction(stringResource(R.string.hide_applist_import), Icons.Rounded.FileDownload) {
-                    onImport()
-                },
-                ExpressiveAction(stringResource(R.string.hide_applist_export), Icons.Rounded.FileUpload) {
-                    onExport()
-                },
-                ExpressiveAction(stringResource(R.string.hide_applist_reset_title), Icons.Rounded.History) {
-                    onRequestReset()
-                },
+                if (defaultCfg.whitelist) R.string.hide_applist_mode_whitelist
+                else R.string.hide_applist_mode_blacklist
             ),
+            defaultCfg.templates.size,
+            defaultCfg.applyPresets.size,
         )
     }
+    OverviewFeatureCard(
+        icon = Icons.Rounded.AutoAwesome,
+        iconBg = MaterialTheme.colorScheme.primaryContainer,
+        iconTint = MaterialTheme.colorScheme.onPrimaryContainer,
+        title = stringResource(R.string.hide_applist_default_config_title),
+        summary = defaultSummary,
+        trailingIcon = Icons.Rounded.Edit,
+        onClick = onOpenDefaultConfig,
+    )
+
+    SectionHeader(stringResource(R.string.hide_applist_presets_backup_category))
+    OverviewFeatureCard(
+        icon = Icons.Rounded.Layers,
+        iconBg = MaterialTheme.colorScheme.tertiaryContainer,
+        iconTint = MaterialTheme.colorScheme.onTertiaryContainer,
+        title = stringResource(R.string.hide_applist_meow_title),
+        summary = stringResource(R.string.hide_applist_meow_summary),
+        trailingIcon = null,
+        onClick = onClickMeow,
+    )
+    ExpressiveActionRow(
+        inset = true,
+        actions = listOf(
+            ExpressiveAction(stringResource(R.string.hide_applist_import), Icons.Rounded.FileDownload) {
+                onImport()
+            },
+            ExpressiveAction(stringResource(R.string.hide_applist_export), Icons.Rounded.FileUpload) {
+                onExport()
+            },
+            ExpressiveAction(stringResource(R.string.hide_applist_reset_title), Icons.Rounded.History) {
+                onRequestReset()
+            },
+        ),
+    )
 
     ExpressiveGroup(title = stringResource(R.string.hide_applist_isolation_category)) {
         item {
@@ -514,8 +501,8 @@ private fun HmaOverviewStatusCard(
 private fun StatBox(
     value: String,
     label: String,
-    bgColor: androidx.compose.ui.graphics.Color,
-    textColor: androidx.compose.ui.graphics.Color,
+    bgColor: Color,
+    textColor: Color,
     modifier: Modifier = Modifier,
 ) {
     Surface(
@@ -554,8 +541,8 @@ private fun SectionHeader(title: String) {
 @Composable
 private fun OverviewFeatureCard(
     icon: ImageVector,
-    iconBg: androidx.compose.ui.graphics.Color,
-    iconTint: androidx.compose.ui.graphics.Color,
+    iconBg: Color,
+    iconTint: Color,
     title: String,
     summary: String,
     trailingIcon: ImageVector?,
@@ -613,167 +600,161 @@ private fun OverviewFeatureCard(
     }
 }
 
-private fun androidx.compose.foundation.lazy.LazyListScope.renderAppsTab(
+@Composable
+private fun AppsTab(
     ui: HmaUiState,
     scopedCount: Int,
     onToggleAppQuick: (HmaAppItem, Boolean) -> Unit,
 ) {
-    item {
-        Box(modifier = Modifier.padding(horizontal = SettingsSpace.small1, vertical = 4.dp)) {
-            AppPickerSearchField(
-                query = ui.searchQuery,
-                onQueryChange = { ui.searchQuery = it },
-                placeholder = stringResource(R.string.hide_applist_search_hint),
-            )
-        }
+    Box(modifier = Modifier.padding(horizontal = SettingsSpace.small1, vertical = 4.dp)) {
+        AppPickerSearchField(
+            query = ui.searchQuery,
+            onQueryChange = { ui.searchQuery = it },
+            placeholder = stringResource(R.string.hide_applist_search_hint),
+        )
     }
-    item {
-        Row(
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(horizontal = SettingsSpace.small1, vertical = 4.dp),
-            horizontalArrangement = Arrangement.spacedBy(8.dp),
-        ) {
-            FilterChip(
-                selected = ui.showConfiguredOnly,
-                onClick = { ui.showConfiguredOnly = !ui.showConfiguredOnly },
-                label = {
-                    Text(stringResource(R.string.hide_applist_configured_chip, scopedCount))
-                },
-            )
-            FilterChip(
-                selected = ui.showSystemApps,
-                onClick = { ui.showSystemApps = !ui.showSystemApps },
-                label = {
-                    Text(stringResource(R.string.hide_applist_system_apps_chip))
-                },
-            )
-        }
+
+    Row(
+        modifier = Modifier
+            .fillMaxWidth()
+            .padding(horizontal = SettingsSpace.small1, vertical = 4.dp),
+        horizontalArrangement = Arrangement.spacedBy(8.dp),
+    ) {
+        FilterChip(
+            selected = ui.showConfiguredOnly,
+            onClick = { ui.showConfiguredOnly = !ui.showConfiguredOnly },
+            label = {
+                Text(stringResource(R.string.hide_applist_configured_chip, scopedCount))
+            },
+        )
+        FilterChip(
+            selected = ui.showSystemApps,
+            onClick = { ui.showSystemApps = !ui.showSystemApps },
+            label = {
+                Text(stringResource(R.string.hide_applist_system_apps_chip))
+            },
+        )
     }
 
     if (ui.loading) {
-        item {
-            Box(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .padding(24.dp),
-                contentAlignment = Alignment.Center,
-            ) {
-                CircularProgressIndicator()
-            }
+        Box(
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(24.dp),
+            contentAlignment = Alignment.Center,
+        ) {
+            CircularProgressIndicator()
         }
         return
     }
 
-    item {
-        val filteredApps = remember(
-            ui.installedApps,
-            ui.searchQuery,
-            ui.showConfiguredOnly,
-            ui.showSystemApps,
-            ui.rules,
-        ) {
-            val q = ui.searchQuery.trim().lowercase()
-            ui.installedApps
-                .asSequence()
-                .filter { item ->
-                    val rule = ui.rules[item.packageName]
-                    val isConfigured = rule != null && rule.enabled
-                    (!ui.showConfiguredOnly || isConfigured) &&
-                        (ui.showSystemApps || !item.isSystem || rule != null) &&
-                        (q.isEmpty() ||
-                            item.label.lowercase().contains(q) ||
-                            item.packageName.lowercase().contains(q))
-                }
-                .sortedWith(
-                    compareByDescending<HmaAppItem> { ui.rules[it.packageName]?.enabled == true }
-                        .thenByDescending { ui.rules.containsKey(it.packageName) }
-                        .thenBy { it.label.lowercase() }
+    val filteredApps = remember(
+        ui.installedApps,
+        ui.searchQuery,
+        ui.showConfiguredOnly,
+        ui.showSystemApps,
+        ui.rules,
+    ) {
+        val q = ui.searchQuery.trim().lowercase()
+        ui.installedApps
+            .asSequence()
+            .filter { item ->
+                val rule = ui.rules[item.packageName]
+                val isConfigured = rule != null && rule.enabled
+                (!ui.showConfiguredOnly || isConfigured) &&
+                    (ui.showSystemApps || !item.isSystem || rule != null) &&
+                    (q.isEmpty() ||
+                        item.label.lowercase().contains(q) ||
+                        item.packageName.lowercase().contains(q))
+            }
+            .sortedWith(
+                compareByDescending<HmaAppItem> { ui.rules[it.packageName]?.enabled == true }
+                    .thenByDescending { ui.rules.containsKey(it.packageName) }
+                    .thenBy { it.label.lowercase() }
+            )
+            .toList()
+    }
+
+    Column(
+        modifier = Modifier
+            .fillMaxWidth()
+            .padding(horizontal = SettingsSpace.small1),
+        verticalArrangement = Arrangement.spacedBy(4.dp),
+    ) {
+        filteredApps.forEach { app ->
+            val rule = ui.rules[app.packageName]
+            val isOn = rule != null && rule.enabled
+            val modeLabel = if (rule?.whitelist == true) {
+                stringResource(R.string.hide_applist_mode_whitelist)
+            } else {
+                stringResource(R.string.hide_applist_mode_blacklist)
+            }
+            val summaryText = if (isOn) {
+                stringResource(
+                    R.string.hide_applist_app_on_summary,
+                    "$modeLabel (${rule!!.resolvedApps.size})",
                 )
-                .toList()
-        }
-        Column(
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(horizontal = SettingsSpace.small1),
-            verticalArrangement = Arrangement.spacedBy(4.dp),
-        ) {
-            filteredApps.forEach { app ->
-                val rule = ui.rules[app.packageName]
-                val isOn = rule != null && rule.enabled
-                val modeLabel = if (rule?.whitelist == true) {
-                    stringResource(R.string.hide_applist_mode_whitelist)
-                } else {
-                    stringResource(R.string.hide_applist_mode_blacklist)
-                }
-                val summaryText = if (isOn) {
-                    stringResource(
-                        R.string.hide_applist_app_on_summary,
-                        "$modeLabel (${rule!!.resolvedApps.size})",
-                    )
-                } else {
-                    stringResource(R.string.hide_applist_app_off_summary)
-                }
-                Surface(
-                    onClick = { ui.editingApp = app },
-                    shape = RoundedCornerShape(18.dp),
-                    color = MaterialTheme.colorScheme.surfaceContainer,
-                    modifier = Modifier.fillMaxWidth(),
+            } else {
+                stringResource(R.string.hide_applist_app_off_summary)
+            }
+            Surface(
+                onClick = { ui.editingApp = app },
+                shape = RoundedCornerShape(18.dp),
+                color = MaterialTheme.colorScheme.surfaceContainer,
+                modifier = Modifier.fillMaxWidth(),
+            ) {
+                Row(
+                    modifier = Modifier.padding(horizontal = 14.dp, vertical = 12.dp),
+                    verticalAlignment = Alignment.CenterVertically,
                 ) {
-                    Row(
-                        modifier = Modifier.padding(horizontal = 14.dp, vertical = 12.dp),
-                        verticalAlignment = Alignment.CenterVertically,
-                    ) {
-                        app.icon?.let { d ->
-                            Image(
-                                bitmap = d.toBitmap(96, 96).asImageBitmap(),
-                                contentDescription = null,
-                                modifier = Modifier.size(36.dp),
-                            )
-                        } ?: Icon(
-                            imageVector = Icons.Rounded.Shield,
+                    app.icon?.let { d ->
+                        Image(
+                            bitmap = d.toBitmap(96, 96).asImageBitmap(),
                             contentDescription = null,
                             modifier = Modifier.size(36.dp),
                         )
-                        Spacer(Modifier.width(12.dp))
-                        Column(modifier = Modifier.weight(1f)) {
-                            Text(
-                                text = app.label,
-                                style = MaterialTheme.typography.titleMedium,
-                                maxLines = 1,
-                                overflow = TextOverflow.Ellipsis,
-                            )
-                            Text(
-                                text = app.packageName,
-                                style = MaterialTheme.typography.bodySmall,
-                                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                                maxLines = 1,
-                                overflow = TextOverflow.Ellipsis,
-                            )
-                            Text(
-                                text = summaryText,
-                                style = MaterialTheme.typography.bodySmall,
-                                color = if (isOn) MaterialTheme.colorScheme.primary
-                                else MaterialTheme.colorScheme.onSurfaceVariant,
-                                maxLines = 2,
-                                overflow = TextOverflow.Ellipsis,
-                            )
-                        }
-                        Spacer(Modifier.width(8.dp))
-                        Switch(
-                            checked = isOn,
-                            onCheckedChange = { checked -> onToggleAppQuick(app, checked) },
+                    } ?: Icon(
+                        imageVector = Icons.Rounded.Shield,
+                        contentDescription = null,
+                        modifier = Modifier.size(36.dp),
+                    )
+                    Spacer(Modifier.width(12.dp))
+                    Column(modifier = Modifier.weight(1f)) {
+                        Text(
+                            text = app.label,
+                            style = MaterialTheme.typography.titleMedium,
+                            maxLines = 1,
+                            overflow = TextOverflow.Ellipsis,
+                        )
+                        Text(
+                            text = app.packageName,
+                            style = MaterialTheme.typography.bodySmall,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                            maxLines = 1,
+                            overflow = TextOverflow.Ellipsis,
+                        )
+                        Text(
+                            text = summaryText,
+                            style = MaterialTheme.typography.bodySmall,
+                            color = if (isOn) MaterialTheme.colorScheme.primary
+                            else MaterialTheme.colorScheme.onSurfaceVariant,
+                            maxLines = 2,
+                            overflow = TextOverflow.Ellipsis,
                         )
                     }
+                    Spacer(Modifier.width(8.dp))
+                    Switch(
+                        checked = isOn,
+                        onCheckedChange = { checked -> onToggleAppQuick(app, checked) },
+                    )
                 }
             }
         }
     }
 }
 
-private fun androidx.compose.foundation.lazy.LazyListScope.renderTemplatesTab(
-    ui: HmaUiState,
-) {
+@Composable
+private fun TemplatesTab(ui: HmaUiState) {
     ExpressiveGroup(title = stringResource(R.string.hide_applist_templates_category)) {
         item {
             ExpressiveNavRow(
@@ -803,27 +784,24 @@ private fun androidx.compose.foundation.lazy.LazyListScope.renderTemplatesTab(
     }
 }
 
-private fun androidx.compose.foundation.lazy.LazyListScope.renderPresetsTab(
+@Composable
+private fun PresetsTab(
     onClickMeow: () -> Unit,
     onApplyPreset: (String, Set<String>) -> Unit,
     onImport: () -> Unit,
     onExport: () -> Unit,
     onRequestReset: () -> Unit,
 ) {
-    item {
-        SectionHeader(stringResource(R.string.hide_applist_presets_backup_category))
-    }
-    item {
-        OverviewFeatureCard(
-            icon = Icons.Rounded.Layers,
-            iconBg = MaterialTheme.colorScheme.tertiaryContainer,
-            iconTint = MaterialTheme.colorScheme.onTertiaryContainer,
-            title = stringResource(R.string.hide_applist_meow_title),
-            summary = stringResource(R.string.hide_applist_meow_summary),
-            trailingIcon = null,
-            onClick = onClickMeow,
-        )
-    }
+    SectionHeader(stringResource(R.string.hide_applist_presets_backup_category))
+    OverviewFeatureCard(
+        icon = Icons.Rounded.Layers,
+        iconBg = MaterialTheme.colorScheme.tertiaryContainer,
+        iconTint = MaterialTheme.colorScheme.onTertiaryContainer,
+        title = stringResource(R.string.hide_applist_meow_title),
+        summary = stringResource(R.string.hide_applist_meow_summary),
+        trailingIcon = null,
+        onClick = onClickMeow,
+    )
 
     ExpressiveGroup(title = stringResource(R.string.hide_applist_presets_category)) {
         item {
