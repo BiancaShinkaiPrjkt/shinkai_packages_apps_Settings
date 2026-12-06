@@ -5794,17 +5794,6 @@
             </intent-filter>
         </activity-alias>
 
-        <service
-            android:name=".nfc.accesscard.NfcAccessCardTileService"
-            android:label="@string/nfc_access_card_tile_label"
-            android:icon="@drawable/ic_nfc"
-            android:permission="android.permission.BIND_QUICK_SETTINGS_TILE"
-            android:exported="true">
-            <intent-filter>
-                <action android:name="android.service.quicksettings.action.QS_TILE" />
-            </intent-filter>
-        </service>
-
         <activity android:name="Settings$BluetoothDeviceDetailActivity"
                   android:label="@string/device_details_title"
                   android:exported="true"
