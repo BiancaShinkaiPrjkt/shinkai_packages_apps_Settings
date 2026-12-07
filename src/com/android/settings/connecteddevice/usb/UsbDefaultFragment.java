@@ -84,8 +84,8 @@ public class UsbDefaultFragment extends RadioButtonPickerFragment {
                 }
 
                 if ((mIsStartTethering || isUsbConfigured) && connected) {
-                    mCurrentFunctions = functions;
-                    refresh(functions);
+                    mCurrentFunctions = mIsStartTethering ? functions : defaultFunctions;
+                    refresh(mCurrentFunctions);
                     mIsStartTethering = false;
                 }
                 mIsConnected = connected;

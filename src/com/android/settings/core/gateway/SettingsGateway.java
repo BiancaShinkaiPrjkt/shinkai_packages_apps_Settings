@@ -99,6 +99,7 @@ import com.android.settings.connecteddevice.audiosharing.audiostreams.AudioStrea
 import com.android.settings.connecteddevice.audiosharing.audiostreams.AudioStreamsDashboardFragment;
 import com.android.settings.connecteddevice.audiosharing.audiostreams.AudioStreamsQrCodeScanFragment;
 import com.android.settings.connecteddevice.stylus.StylusUsiDetailsFragment;
+import com.android.settings.connecteddevice.usb.UsbDefaultFragment;
 import com.android.settings.connecteddevice.usb.UsbDetailsFragment;
 import com.android.settings.datausage.DataSaverSummary;
 import com.android.settings.datausage.DataUsageList;
@@ -412,6 +413,7 @@ public class SettingsGateway {
         SystemDashboardFragment.class.getName(),
         NetworkDashboardFragment.class.getName(),
         ConnectedDeviceDashboardFragment.class.getName(),
+        UsbDefaultFragment.class.getName(),
         UsbDetailsFragment.class.getName(),
         AppDashboardFragment.class.getName(),
         WifiCallingDisclaimerFragment.class.getName(),
