@@ -6,9 +6,10 @@
 
 package com.android.settings.system.spoofing
 
-import android.security.hideapplist.HideAppListPolicy
-import android.security.hideapplist.HideAppListPolicy.AppRule
-import android.security.hideapplist.HideAppListPolicy.Template
+import android.security.hideapplist.HideAppListPolicy.SettingOverride
+import androidx.compose.foundation.Image
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -17,15 +18,27 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.rounded.Add
 import androidx.compose.material.icons.rounded.Delete
+import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.Button
 import androidx.compose.material3.Checkbox
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
+import androidx.compose.material3.FilterChip
+import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedButton
+import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material3.Surface
 import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
@@ -36,16 +49,140 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.font.FontFamily
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import androidx.core.graphics.drawable.toBitmap
 import com.android.settings.R
-import com.android.settings.security.applock.ExpressiveChoiceRow
-import com.android.settings.security.applock.ExpressiveDialog
-import com.android.settings.security.applock.ExpressiveTextField
+import com.android.settings.security.applock.AppPickerSearchField
 
 @Composable
-internal fun TemplateEditorDialog(
+fun AppMultiPickerDialog(
+    title: String,
+    initialSelected: Set<String>,
+    installedApps: List<HmaAppItem>,
+    onSave: (Set<String>) -> Unit,
+    onDismiss: () -> Unit,
+) {
+    var selected by remember { mutableStateOf(initialSelected) }
+    var search by remember { mutableStateOf("") }
+    var showSystem by remember { mutableStateOf(false) }
+
+    val filtered = remember(installedApps, search, showSystem, selected) {
+        val q = search.trim().lowercase()
+        installedApps.filter { app ->
+            (showSystem || !app.isSystem || app.packageName in selected) &&
+                (q.isEmpty() ||
+                    app.label.lowercase().contains(q) ||
+                    app.packageName.lowercase().contains(q))
+        }
+    }
+
+    AlertDialog(
+        onDismissRequest = onDismiss,
+        title = { Text("$title (${selected.size})") },
+        text = {
+            Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                AppPickerSearchField(
+                    query = search,
+                    onQueryChange = { search = it },
+                )
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.SpaceBetween,
+                ) {
+                    FilterChip(
+                        selected = showSystem,
+                        onClick = { showSystem = !showSystem },
+                        label = { Text(stringResource(R.string.hide_applist_system_apps_chip)) },
+                    )
+                    TextButton(onClick = { selected = emptySet() }) {
+                        Text(stringResource(R.string.hide_applist_clear))
+                    }
+                }
+                LazyColumn(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .heightIn(max = 320.dp),
+                    verticalArrangement = Arrangement.spacedBy(4.dp),
+                ) {
+                    items(filtered, key = { it.packageName }) { app ->
+                        val checked = app.packageName in selected
+                        Row(
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .clip(RoundedCornerShape(12.dp))
+                                .clickable {
+                                    selected = if (checked) {
+                                        selected - app.packageName
+                                    } else {
+                                        selected + app.packageName
+                                    }
+                                }
+                                .padding(horizontal = 6.dp, vertical = 6.dp),
+                            verticalAlignment = Alignment.CenterVertically,
+                        ) {
+                            Checkbox(
+                                checked = checked,
+                                onCheckedChange = { isChecked ->
+                                    selected = if (isChecked) {
+                                        selected + app.packageName
+                                    } else {
+                                        selected - app.packageName
+                                    }
+                                },
+                            )
+                            val bmp = remember(app.packageName) {
+                                runCatching { app.icon?.toBitmap(64, 64)?.asImageBitmap() }.getOrNull()
+                            }
+                            if (bmp != null) {
+                                Image(
+                                    bitmap = bmp,
+                                    contentDescription = null,
+                                    modifier = Modifier.size(28.dp).clip(CircleShape),
+                                )
+                                Spacer(Modifier.width(8.dp))
+                            }
+                            Column(modifier = Modifier.weight(1f)) {
+                                Text(
+                                    text = app.label,
+                                    style = MaterialTheme.typography.bodyMedium,
+                                    maxLines = 1,
+                                    overflow = TextOverflow.Ellipsis,
+                                )
+                                Text(
+                                    text = app.packageName,
+                                    style = MaterialTheme.typography.labelSmall,
+                                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                    maxLines = 1,
+                                    overflow = TextOverflow.Ellipsis,
+                                )
+                            }
+                        }
+                    }
+                }
+            }
+        },
+        confirmButton = {
+            Button(onClick = { onSave(selected) }) {
+                Text(stringResource(android.R.string.ok))
+            }
+        },
+        dismissButton = {
+            TextButton(onClick = onDismiss) {
+                Text(stringResource(android.R.string.cancel))
+            }
+        },
+    )
+}
+
+@Composable
+fun TemplateEditorDialog(
     initialName: String,
     initialWhitelist: Boolean,
     initialApps: Set<String>,
@@ -56,473 +193,72 @@ internal fun TemplateEditorDialog(
 ) {
     var name by remember { mutableStateOf(initialName) }
     var whitelist by remember { mutableStateOf(initialWhitelist) }
-    var selected by remember { mutableStateOf(initialApps) }
-    var query by remember { mutableStateOf("") }
+    var apps by remember { mutableStateOf(initialApps) }
+    var showPicker by remember { mutableStateOf(false) }
 
-    val filtered = remember(installedApps, query) {
-        val q = query.trim().lowercase()
-        if (q.isEmpty()) installedApps
-        else installedApps.filter {
-            it.label.lowercase().contains(q) || it.packageName.lowercase().contains(q)
-        }
-    }
-
-    ExpressiveDialog(
+    AlertDialog(
         onDismissRequest = onDismiss,
         title = {
             Text(
-                stringResource(
-                    if (initialName.isEmpty()) R.string.hide_applist_create_template
-                    else R.string.hide_applist_edit_template
-                )
+                if (initialName.isEmpty()) {
+                    stringResource(R.string.hide_applist_template_create)
+                } else {
+                    stringResource(R.string.hide_applist_template_edit)
+                },
             )
         },
         text = {
-            Column(modifier = Modifier.fillMaxWidth()) {
-                ExpressiveTextField(
+            Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                OutlinedTextField(
                     value = name,
                     onValueChange = { name = it },
-                    placeholder = stringResource(R.string.hide_applist_template_name),
+                    label = { Text(stringResource(R.string.hide_applist_template_name)) },
+                    singleLine = true,
+                    modifier = Modifier.fillMaxWidth(),
                 )
-                Spacer(Modifier.height(8.dp))
-                ExpressiveChoiceRow(
-                    title = stringResource(R.string.hide_applist_mode_blacklist),
-                    selected = !whitelist,
-                    onClick = { whitelist = false },
-                )
-                ExpressiveChoiceRow(
-                    title = stringResource(R.string.hide_applist_mode_whitelist),
-                    selected = whitelist,
-                    onClick = { whitelist = true },
-                )
-                Spacer(Modifier.height(8.dp))
-                ExpressiveTextField(
-                    value = query,
-                    onValueChange = { query = it },
-                    placeholder = stringResource(R.string.hide_applist_search_hint),
-                )
-                Spacer(Modifier.height(8.dp))
-                LazyColumn(modifier = Modifier.fillMaxWidth().heightIn(max = 260.dp)) {
-                    items(filtered, key = { it.packageName }) { item ->
-                        val checked = selected.contains(item.packageName)
-                        Row(
-                            modifier = Modifier.fillMaxWidth().padding(vertical = 2.dp),
-                            verticalAlignment = Alignment.CenterVertically,
-                        ) {
-                            Checkbox(
-                                checked = checked,
-                                onCheckedChange = { on ->
-                                    selected = if (on) selected + item.packageName
-                                    else selected - item.packageName
-                                },
-                            )
-                            Column(modifier = Modifier.weight(1f)) {
-                                Text(item.label, maxLines = 1, overflow = TextOverflow.Ellipsis)
-                                Text(
-                                    item.packageName,
-                                    style = MaterialTheme.typography.bodySmall,
-                                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                                    maxLines = 1,
-                                    overflow = TextOverflow.Ellipsis,
-                                )
-                            }
-                        }
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.SpaceBetween,
+                ) {
+                    Column(modifier = Modifier.weight(1f)) {
+                        Text(
+                            text = stringResource(R.string.hide_applist_template_whitelist),
+                            style = MaterialTheme.typography.bodyMedium,
+                        )
+                        Text(
+                            text = if (whitelist) {
+                                stringResource(R.string.hide_applist_tpl_mode_wl_hint)
+                            } else {
+                                stringResource(R.string.hide_applist_tpl_mode_bl_hint)
+                            },
+                            style = MaterialTheme.typography.bodySmall,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        )
                     }
+                    Switch(checked = whitelist, onCheckedChange = { whitelist = it })
                 }
-            }
-        },
-        confirmButton = {
-            TextButton(
-                enabled = name.trim().isNotEmpty(),
-                onClick = { onSave(name.trim(), whitelist, selected) },
-            ) {
-                Text(stringResource(android.R.string.ok))
-            }
-        },
-        dismissButton = {
-            Row {
+                FilledTonalButton(
+                    onClick = { showPicker = true },
+                    modifier = Modifier.fillMaxWidth(),
+                ) {
+                    Text(stringResource(R.string.hide_applist_template_pick_apps, apps.size))
+                }
                 if (onDelete != null) {
-                    TextButton(onClick = onDelete) {
-                        Icon(Icons.Rounded.Delete, contentDescription = null)
-                        Spacer(Modifier.size(4.dp))
+                    OutlinedButton(
+                        onClick = onDelete,
+                        modifier = Modifier.fillMaxWidth(),
+                    ) {
+                        Icon(Icons.Rounded.Delete, contentDescription = null, modifier = Modifier.size(18.dp))
+                        Spacer(Modifier.width(6.dp))
                         Text(stringResource(R.string.hide_applist_delete))
-                    }
-                }
-                TextButton(onClick = onDismiss) {
-                    Text(stringResource(android.R.string.cancel))
-                }
-            }
-        },
-    )
-}
-
-@Composable
-internal fun AppRuleEditorDialog(
-    app: HmaAppItem,
-    initialRule: AppRule?,
-    templates: Map<String, Template>,
-    installedApps: List<HmaAppItem>,
-    onSave: (AppRule, Boolean) -> Unit,
-    onRemove: (() -> Unit)?,
-    onDismiss: () -> Unit,
-) {
-    var enabled by remember { mutableStateOf(initialRule?.enabled ?: true) }
-    var whitelist by remember { mutableStateOf(initialRule?.whitelist ?: false) }
-    var excludeSystem by remember { mutableStateOf(initialRule?.excludeSystemApps ?: true) }
-    var isolateData by remember { mutableStateOf(initialRule?.enforceDataIsolation ?: false) }
-    var excludeVold by remember { mutableStateOf(initialRule?.excludeVoldIsolation ?: false) }
-    var invertLaunch by remember {
-        mutableStateOf(initialRule?.invertActivityLaunchProtection ?: false)
-    }
-    var hideInstallSrc by remember { mutableStateOf(initialRule?.hideInstallationSource ?: false) }
-    var hideDev by remember { mutableStateOf(initialRule?.hideDevSettings ?: false) }
-    var hideA11y by remember { mutableStateOf(initialRule?.hideAccessibility ?: false) }
-    var hideIme by remember { mutableStateOf(initialRule?.hideIme ?: false) }
-    var selectedTpls by remember { mutableStateOf(initialRule?.templates ?: emptySet()) }
-    var selectedPresets by remember { mutableStateOf(initialRule?.applyPresets ?: emptySet()) }
-    var extraApps by remember { mutableStateOf(initialRule?.extraApps ?: emptySet()) }
-    var extraOppositeApps by remember {
-        mutableStateOf(initialRule?.extraOppositeApps ?: emptySet())
-    }
-    var showExtraPicker by remember { mutableStateOf(false) }
-    var showOppositePicker by remember { mutableStateOf(false) }
-
-    if (showExtraPicker) {
-        ExtraAppsPickerDialog(
-            title = stringResource(R.string.hide_applist_extra_apps_title),
-            initialSelected = extraApps,
-            installedApps = installedApps.filter { it.packageName != app.packageName },
-            onConfirm = {
-                extraApps = it
-                showExtraPicker = false
-            },
-            onDismiss = { showExtraPicker = false },
-        )
-    }
-
-    if (showOppositePicker) {
-        ExtraAppsPickerDialog(
-            title = stringResource(R.string.hide_applist_opposite_apps_title),
-            initialSelected = extraOppositeApps,
-            installedApps = installedApps.filter { it.packageName != app.packageName },
-            onConfirm = {
-                extraOppositeApps = it
-                showOppositePicker = false
-            },
-            onDismiss = { showOppositePicker = false },
-        )
-    }
-
-    ExpressiveDialog(
-        onDismissRequest = onDismiss,
-        title = { Text(app.label, maxLines = 1, overflow = TextOverflow.Ellipsis) },
-        text = {
-            LazyColumn(modifier = Modifier.fillMaxWidth().heightIn(max = 440.dp)) {
-                item {
-                    DialogToggleRow(stringResource(R.string.hide_applist_enable_rule), enabled) {
-                        enabled = it
-                    }
-                    ExpressiveChoiceRow(
-                        title = stringResource(R.string.hide_applist_mode_blacklist),
-                        selected = !whitelist,
-                        onClick = { whitelist = false },
-                    )
-                    ExpressiveChoiceRow(
-                        title = stringResource(R.string.hide_applist_mode_whitelist),
-                        selected = whitelist,
-                        onClick = { whitelist = true },
-                    )
-                    if (whitelist) {
-                        DialogToggleRow(
-                            stringResource(R.string.hide_applist_exclude_system),
-                            excludeSystem,
-                        ) { excludeSystem = it }
-                    }
-                    DialogToggleRow(
-                        stringResource(R.string.hide_applist_isolate_data),
-                        isolateData,
-                    ) { isolateData = it }
-                    DialogToggleRow(
-                        stringResource(R.string.hide_applist_exclude_vold),
-                        excludeVold,
-                    ) { excludeVold = it }
-                    DialogToggleRow(
-                        stringResource(R.string.hide_applist_invert_launch),
-                        invertLaunch,
-                    ) { invertLaunch = it }
-                    DialogToggleRow(
-                        stringResource(R.string.hide_applist_hide_install_src),
-                        hideInstallSrc,
-                    ) { hideInstallSrc = it }
-                    DialogToggleRow(
-                        stringResource(R.string.hide_applist_hide_dev),
-                        hideDev,
-                    ) { hideDev = it }
-                    DialogToggleRow(
-                        stringResource(R.string.hide_applist_hide_a11y),
-                        hideA11y,
-                    ) { hideA11y = it }
-                    DialogToggleRow(
-                        stringResource(R.string.hide_applist_hide_ime),
-                        hideIme,
-                    ) { hideIme = it }
-                    Spacer(Modifier.height(6.dp))
-                    Text(
-                        text = stringResource(R.string.hide_applist_templates_category),
-                        style = MaterialTheme.typography.labelLarge,
-                        color = MaterialTheme.colorScheme.primary,
-                    )
-                }
-                items(templates.keys.sorted()) { tplName ->
-                    val checked = selectedTpls.contains(tplName)
-                    Row(
-                        modifier = Modifier.fillMaxWidth(),
-                        verticalAlignment = Alignment.CenterVertically,
-                    ) {
-                        Checkbox(
-                            checked = checked,
-                            onCheckedChange = { on ->
-                                selectedTpls = if (on) selectedTpls + tplName
-                                else selectedTpls - tplName
-                            },
-                        )
-                        Text(tplName, modifier = Modifier.weight(1f))
-                    }
-                }
-                item {
-                    Spacer(Modifier.height(6.dp))
-                    Text(
-                        text = stringResource(R.string.hide_applist_apply_presets_title),
-                        style = MaterialTheme.typography.labelLarge,
-                        color = MaterialTheme.colorScheme.primary,
-                    )
-                }
-                items(presetOptions()) { (presetId, labelRes) ->
-                    val checked = selectedPresets.contains(presetId)
-                    Row(
-                        modifier = Modifier.fillMaxWidth(),
-                        verticalAlignment = Alignment.CenterVertically,
-                    ) {
-                        Checkbox(
-                            checked = checked,
-                            onCheckedChange = { on ->
-                                selectedPresets = if (on) selectedPresets + presetId
-                                else selectedPresets - presetId
-                            },
-                        )
-                        Text(stringResource(labelRes), modifier = Modifier.weight(1f))
-                    }
-                }
-                item {
-                    TextButton(onClick = { showExtraPicker = true }) {
-                        Text(stringResource(R.string.hide_applist_pick_extra_apps, extraApps.size))
-                    }
-                    TextButton(onClick = { showOppositePicker = true }) {
-                        Text(
-                            stringResource(
-                                R.string.hide_applist_pick_opposite_apps,
-                                extraOppositeApps.size,
-                            )
-                        )
                     }
                 }
             }
         },
         confirmButton = {
-            TextButton(
-                onClick = {
-                    val rule = HideAppListPolicy.resolveRule(
-                        AppRule(
-                            enabled,
-                            whitelist,
-                            excludeSystem,
-                            isolateData,
-                            excludeVold,
-                            invertLaunch,
-                            hideInstallSrc,
-                            hideInstallSrc,
-                            false,
-                            hideDev,
-                            hideA11y,
-                            hideIme,
-                            selectedTpls,
-                            selectedPresets,
-                            extraApps,
-                            extraOppositeApps,
-                            emptySet(),
-                        ),
-                        templates,
-                    )
-                    onSave(rule, true)
-                },
-            ) {
-                Text(stringResource(R.string.hide_applist_save_apply))
-            }
-        },
-        dismissButton = {
-            Row {
-                if (onRemove != null) {
-                    TextButton(onClick = onRemove) {
-                        Text(stringResource(R.string.hide_applist_delete))
-                    }
-                }
-                TextButton(onClick = onDismiss) {
-                    Text(stringResource(android.R.string.cancel))
-                }
-            }
-        },
-    )
-}
-
-@Composable
-internal fun DefaultConfigEditorDialog(
-    initialRule: AppRule?,
-    templates: Map<String, Template>,
-    onSave: (AppRule?) -> Unit,
-    onDismiss: () -> Unit,
-) {
-    var enabled by remember { mutableStateOf(initialRule != null) }
-    var whitelist by remember { mutableStateOf(initialRule?.whitelist ?: false) }
-    var excludeSystem by remember { mutableStateOf(initialRule?.excludeSystemApps ?: true) }
-    var hideInstallSrc by remember { mutableStateOf(initialRule?.hideInstallationSource ?: true) }
-    var hideDev by remember { mutableStateOf(initialRule?.hideDevSettings ?: true) }
-    var hideA11y by remember { mutableStateOf(initialRule?.hideAccessibility ?: true) }
-    var hideIme by remember { mutableStateOf(initialRule?.hideIme ?: true) }
-    var selectedTpls by remember { mutableStateOf(initialRule?.templates ?: emptySet()) }
-    var selectedPresets by remember {
-        mutableStateOf(
-            initialRule?.applyPresets ?: setOf(
-                HideAppListPolicy.PRESET_ID_ROOT,
-                HideAppListPolicy.PRESET_ID_XPOSED,
-                HideAppListPolicy.PRESET_ID_DETECTORS,
-            )
-        )
-    }
-
-    ExpressiveDialog(
-        onDismissRequest = onDismiss,
-        title = { Text(stringResource(R.string.hide_applist_default_config_title)) },
-        text = {
-            LazyColumn(modifier = Modifier.fillMaxWidth().heightIn(max = 420.dp)) {
-                item {
-                    DialogToggleRow(
-                        stringResource(R.string.hide_applist_enable_default_config),
-                        enabled,
-                    ) { enabled = it }
-                    if (enabled) {
-                        ExpressiveChoiceRow(
-                            title = stringResource(R.string.hide_applist_mode_blacklist),
-                            selected = !whitelist,
-                            onClick = { whitelist = false },
-                        )
-                        ExpressiveChoiceRow(
-                            title = stringResource(R.string.hide_applist_mode_whitelist),
-                            selected = whitelist,
-                            onClick = { whitelist = true },
-                        )
-                        if (whitelist) {
-                            DialogToggleRow(
-                                stringResource(R.string.hide_applist_exclude_system),
-                                excludeSystem,
-                            ) { excludeSystem = it }
-                        }
-                        DialogToggleRow(
-                            stringResource(R.string.hide_applist_hide_install_src),
-                            hideInstallSrc,
-                        ) { hideInstallSrc = it }
-                        DialogToggleRow(
-                            stringResource(R.string.hide_applist_hide_dev),
-                            hideDev,
-                        ) { hideDev = it }
-                        DialogToggleRow(
-                            stringResource(R.string.hide_applist_hide_a11y),
-                            hideA11y,
-                        ) { hideA11y = it }
-                        DialogToggleRow(
-                            stringResource(R.string.hide_applist_hide_ime),
-                            hideIme,
-                        ) { hideIme = it }
-                        Spacer(Modifier.height(6.dp))
-                        Text(
-                            text = stringResource(R.string.hide_applist_templates_category),
-                            style = MaterialTheme.typography.labelLarge,
-                            color = MaterialTheme.colorScheme.primary,
-                        )
-                    }
-                }
-                if (enabled) {
-                    items(templates.keys.sorted()) { tplName ->
-                        val checked = selectedTpls.contains(tplName)
-                        Row(
-                            modifier = Modifier.fillMaxWidth(),
-                            verticalAlignment = Alignment.CenterVertically,
-                        ) {
-                            Checkbox(
-                                checked = checked,
-                                onCheckedChange = { on ->
-                                    selectedTpls = if (on) selectedTpls + tplName
-                                    else selectedTpls - tplName
-                                },
-                            )
-                            Text(tplName, modifier = Modifier.weight(1f))
-                        }
-                    }
-                    item {
-                        Spacer(Modifier.height(6.dp))
-                        Text(
-                            text = stringResource(R.string.hide_applist_apply_presets_title),
-                            style = MaterialTheme.typography.labelLarge,
-                            color = MaterialTheme.colorScheme.primary,
-                        )
-                    }
-                    items(presetOptions()) { (presetId, labelRes) ->
-                        val checked = selectedPresets.contains(presetId)
-                        Row(
-                            modifier = Modifier.fillMaxWidth(),
-                            verticalAlignment = Alignment.CenterVertically,
-                        ) {
-                            Checkbox(
-                                checked = checked,
-                                onCheckedChange = { on ->
-                                    selectedPresets = if (on) selectedPresets + presetId
-                                    else selectedPresets - presetId
-                                },
-                            )
-                            Text(stringResource(labelRes), modifier = Modifier.weight(1f))
-                        }
-                    }
-                }
-            }
-        },
-        confirmButton = {
-            TextButton(
-                onClick = {
-                    if (!enabled) {
-                        onSave(null)
-                    } else {
-                        onSave(
-                            AppRule(
-                                true,
-                                whitelist,
-                                excludeSystem,
-                                false,
-                                false,
-                                false,
-                                hideInstallSrc,
-                                hideInstallSrc,
-                                false,
-                                hideDev,
-                                hideA11y,
-                                hideIme,
-                                selectedTpls,
-                                selectedPresets,
-                                emptySet(),
-                                emptySet(),
-                                emptySet(),
-                            )
-                        )
-                    }
-                },
+            Button(
+                onClick = { if (name.isNotBlank()) onSave(name.trim(), whitelist, apps) },
             ) {
                 Text(stringResource(android.R.string.ok))
             }
@@ -533,68 +269,182 @@ internal fun DefaultConfigEditorDialog(
             }
         },
     )
+
+    if (showPicker) {
+        AppMultiPickerDialog(
+            title = stringResource(R.string.hide_applist_template_pick_apps, apps.size),
+            initialSelected = apps,
+            installedApps = installedApps,
+            onSave = { apps = it; showPicker = false },
+            onDismiss = { showPicker = false },
+        )
+    }
 }
 
 @Composable
-private fun ExtraAppsPickerDialog(
-    title: String,
-    initialSelected: Set<String>,
-    installedApps: List<HmaAppItem>,
-    onConfirm: (Set<String>) -> Unit,
+fun SettingsTemplateEditorDialog(
+    initialName: String,
+    initialItems: List<SettingOverride>,
+    onSave: (String, List<SettingOverride>) -> Unit,
+    onDelete: (() -> Unit)?,
     onDismiss: () -> Unit,
 ) {
-    var selected by remember { mutableStateOf(initialSelected) }
-    var query by remember { mutableStateOf("") }
-    val filtered = remember(installedApps, query) {
-        val q = query.trim().lowercase()
-        if (q.isEmpty()) installedApps
-        else installedApps.filter {
-            it.label.lowercase().contains(q) || it.packageName.lowercase().contains(q)
-        }
-    }
+    var name by remember { mutableStateOf(initialName) }
+    var items by remember { mutableStateOf(initialItems) }
+    var showAddItem by remember { mutableStateOf(false) }
 
-    ExpressiveDialog(
+    AlertDialog(
         onDismissRequest = onDismiss,
-        title = { Text(title) },
+        title = {
+            Text(
+                if (initialName.isEmpty()) {
+                    stringResource(R.string.hide_applist_stpl_create)
+                } else {
+                    stringResource(R.string.hide_applist_stpl_edit)
+                },
+            )
+        },
         text = {
-            Column(modifier = Modifier.fillMaxWidth()) {
-                ExpressiveTextField(
-                    value = query,
-                    onValueChange = { query = it },
-                    placeholder = stringResource(R.string.hide_applist_search_hint),
+            Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                OutlinedTextField(
+                    value = name,
+                    onValueChange = { name = it },
+                    label = { Text(stringResource(R.string.hide_applist_template_name)) },
+                    singleLine = true,
+                    modifier = Modifier.fillMaxWidth(),
                 )
-                Spacer(Modifier.height(8.dp))
-                LazyColumn(modifier = Modifier.fillMaxWidth().heightIn(max = 320.dp)) {
-                    items(filtered, key = { it.packageName }) { item ->
-                        val checked = selected.contains(item.packageName)
-                        Row(
-                            modifier = Modifier.fillMaxWidth().padding(vertical = 2.dp),
-                            verticalAlignment = Alignment.CenterVertically,
-                        ) {
-                            Checkbox(
-                                checked = checked,
-                                onCheckedChange = { on ->
-                                    selected = if (on) selected + item.packageName
-                                    else selected - item.packageName
-                                },
-                            )
-                            Column(modifier = Modifier.weight(1f)) {
-                                Text(item.label, maxLines = 1, overflow = TextOverflow.Ellipsis)
-                                Text(
-                                    item.packageName,
-                                    style = MaterialTheme.typography.bodySmall,
-                                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                                    maxLines = 1,
-                                    overflow = TextOverflow.Ellipsis,
-                                )
+                FilledTonalButton(
+                    onClick = { showAddItem = true },
+                    modifier = Modifier.fillMaxWidth(),
+                ) {
+                    Icon(Icons.Rounded.Add, contentDescription = null, modifier = Modifier.size(18.dp))
+                    Spacer(Modifier.width(6.dp))
+                    Text(stringResource(R.string.hide_applist_add_setting_override))
+                }
+                if (items.isNotEmpty()) {
+                    LazyColumn(modifier = Modifier.heightIn(max = 220.dp)) {
+                        items(items) { item ->
+                            Surface(
+                                modifier = Modifier.fillMaxWidth().padding(vertical = 2.dp),
+                                shape = RoundedCornerShape(12.dp),
+                                color = MaterialTheme.colorScheme.surfaceContainerHigh,
+                            ) {
+                                Row(
+                                    modifier = Modifier.padding(horizontal = 10.dp, vertical = 6.dp),
+                                    verticalAlignment = Alignment.CenterVertically,
+                                ) {
+                                    Column(modifier = Modifier.weight(1f)) {
+                                        Text(
+                                            text = "${item.database}:${item.name}",
+                                            style = MaterialTheme.typography.bodySmall,
+                                            fontFamily = FontFamily.Monospace,
+                                            fontWeight = FontWeight.Medium,
+                                        )
+                                        Text(
+                                            text = item.value ?: "<null>",
+                                            style = MaterialTheme.typography.labelSmall,
+                                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                        )
+                                    }
+                                    IconButton(onClick = { items = items - item }) {
+                                        Icon(Icons.Rounded.Delete, contentDescription = null, modifier = Modifier.size(18.dp))
+                                    }
+                                }
                             }
                         }
                     }
                 }
+                if (onDelete != null) {
+                    OutlinedButton(onClick = onDelete, modifier = Modifier.fillMaxWidth()) {
+                        Icon(Icons.Rounded.Delete, contentDescription = null, modifier = Modifier.size(18.dp))
+                        Spacer(Modifier.width(6.dp))
+                        Text(stringResource(R.string.hide_applist_delete))
+                    }
+                }
             }
         },
         confirmButton = {
-            TextButton(onClick = { onConfirm(selected) }) {
+            Button(onClick = { if (name.isNotBlank()) onSave(name.trim(), items) }) {
+                Text(stringResource(android.R.string.ok))
+            }
+        },
+        dismissButton = {
+            TextButton(onClick = onDismiss) {
+                Text(stringResource(android.R.string.cancel))
+            }
+        },
+    )
+
+    if (showAddItem) {
+        AddSettingOverrideDialog(
+            onAdd = { item -> items = items + item; showAddItem = false },
+            onDismiss = { showAddItem = false },
+        )
+    }
+}
+
+@Composable
+fun AddSettingOverrideDialog(
+    onAdd: (SettingOverride) -> Unit,
+    onDismiss: () -> Unit,
+) {
+    var db by remember { mutableStateOf("global") }
+    var keyName by remember { mutableStateOf("") }
+    var valueText by remember { mutableStateOf("0") }
+    var spoofAsUnset by remember { mutableStateOf(false) }
+
+    AlertDialog(
+        onDismissRequest = onDismiss,
+        title = { Text(stringResource(R.string.hide_applist_add_setting_override)) },
+        text = {
+            Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    listOf("global", "secure", "system").forEach { table ->
+                        FilterChip(
+                            selected = db == table,
+                            onClick = { db = table },
+                            label = { Text(table) },
+                        )
+                    }
+                }
+                OutlinedTextField(
+                    value = keyName,
+                    onValueChange = { keyName = it },
+                    label = { Text(stringResource(R.string.hide_applist_setting_key_label)) },
+                    placeholder = { Text("e.g. adb_enabled") },
+                    singleLine = true,
+                    modifier = Modifier.fillMaxWidth(),
+                )
+                Row(
+                    modifier = Modifier.fillMaxWidth().clickable { spoofAsUnset = !spoofAsUnset },
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.SpaceBetween,
+                ) {
+                    Text(
+                        text = stringResource(R.string.hide_applist_spoof_unset),
+                        style = MaterialTheme.typography.bodyMedium,
+                    )
+                    Switch(checked = spoofAsUnset, onCheckedChange = { spoofAsUnset = it })
+                }
+                if (!spoofAsUnset) {
+                    OutlinedTextField(
+                        value = valueText,
+                        onValueChange = { valueText = it },
+                        label = { Text(stringResource(R.string.hide_applist_setting_value_label)) },
+                        singleLine = true,
+                        modifier = Modifier.fillMaxWidth(),
+                    )
+                }
+            }
+        },
+        confirmButton = {
+            Button(
+                onClick = {
+                    if (keyName.isNotBlank()) {
+                        onAdd(SettingOverride(keyName.trim(), if (spoofAsUnset) null else valueText, db))
+                    }
+                },
+            ) {
                 Text(stringResource(android.R.string.ok))
             }
         },
@@ -605,27 +455,3 @@ private fun ExtraAppsPickerDialog(
         },
     )
 }
-
-@Composable
-private fun DialogToggleRow(
-    title: String,
-    checked: Boolean,
-    onCheckedChange: (Boolean) -> Unit,
-) {
-    Row(
-        modifier = Modifier.fillMaxWidth().padding(vertical = 4.dp),
-        verticalAlignment = Alignment.CenterVertically,
-    ) {
-        Text(title, modifier = Modifier.weight(1f), style = MaterialTheme.typography.bodyMedium)
-        Switch(checked = checked, onCheckedChange = onCheckedChange)
-    }
-}
-
-private fun presetOptions(): List<Pair<String, Int>> = listOf(
-    HideAppListPolicy.PRESET_ID_ROOT to R.string.hide_applist_preset_root,
-    HideAppListPolicy.PRESET_ID_XPOSED to R.string.hide_applist_preset_xposed,
-    HideAppListPolicy.PRESET_ID_DETECTORS to R.string.hide_applist_preset_detectors,
-    HideAppListPolicy.PRESET_ID_SHIZUKU to R.string.hide_applist_preset_shizuku,
-    HideAppListPolicy.PRESET_ID_SUSPICIOUS to R.string.hide_applist_preset_sus,
-    HideAppListPolicy.PRESET_ID_CUSTOM_ROM to R.string.hide_applist_preset_rom,
-)

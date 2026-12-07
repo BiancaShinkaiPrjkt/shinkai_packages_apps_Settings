@@ -92,7 +92,6 @@ import com.android.settings.connecteddevice.AdvancedConnectedDeviceDashboardFrag
 import com.android.settings.connecteddevice.BluetoothDashboardFragment;
 import com.android.settings.connecteddevice.ConnectedDeviceDashboardFragment;
 import com.android.settings.connecteddevice.NfcAndPaymentFragment;
-import com.android.settings.nfc.accesscard.NfcAccessCardSettings;
 import com.android.settings.connecteddevice.PreviouslyConnectedDeviceDashboardFragment;
 import com.android.settings.connecteddevice.associateddevice.AssociatedDeviceDetailsFragment;
 import com.android.settings.connecteddevice.associateddevice.AssociatedDeviceListFragment;
@@ -450,7 +449,6 @@ public class SettingsGateway {
         AppLocaleDetails.class.getName(),
         TurnScreenOnDetails.class.getName(),
         NfcAndPaymentFragment.class.getName(),
-        NfcAccessCardSettings.class.getName(),
         ColorAndMotionFragment.class.getName(),
         ColorContrastFragment.class.getName(),
         LongBackgroundTasksDetails.class.getName(),

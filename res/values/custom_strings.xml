@@ -834,4 +834,40 @@
     <string name="hide_applist_tag_dev">No Dev/ADB</string>
     <string name="hide_applist_tag_a11y">No A11y</string>
     <string name="hide_applist_tag_ime">No 3P IME</string>
+
+    <string name="app_hide_export_json">Export HMA-OSS JSON</string>
+    <string name="app_hide_import_json">Import HMA-OSS JSON</string>
+    <string name="app_hide_presets_reloading">Rescanning installed APKs…</string>
+    <string name="app_hide_reload_presets">Rescan App Presets</string>
+    <string name="app_hide_reset_config">Reset Configuration</string>
+    <string name="app_hide_stats_cleared">Filter statistics cleared</string>
+    <string name="app_hide_tab_apps">Apps</string>
+    <string name="app_hide_tab_overview">Overview</string>
+    <string name="app_hide_tab_presets">Presets</string>
+    <string name="app_hide_tab_stats">Stats</string>
+    <string name="app_hide_tab_templates">Templates</string>
+    <string name="app_hide_title">Hide Applist (HMA-OSS)</string>
+    <string name="hide_applist_add_setting_override">Add Setting Override</string>
+    <string name="hide_applist_clear">Clear</string>
+    <string name="hide_applist_clear_stats">Clear Statistics</string>
+    <string name="hide_applist_default_config_editor_sub">Auto-applied when new apps are installed</string>
+    <string name="hide_applist_ignored_presets_title">Ignored Packages for Presets</string>
+    <string name="hide_applist_preset_save_tpl">Save as template</string>
+    <string name="hide_applist_preset_saved_tpl">Saved %1$s</string>
+    <string name="hide_applist_reset_summary">Clear all scopes, templates, and policies</string>
+    <string name="hide_applist_setting_key_label">Setting key</string>
+    <string name="hide_applist_setting_value_label">Spoofed value</string>
+    <string name="hide_applist_spoof_unset">Spoof as unset / null</string>
+    <string name="hide_applist_stpl_create">New Settings Template</string>
+    <string name="hide_applist_stpl_edit">Edit Settings Template</string>
+    <string name="hide_applist_tpl_mode_bl_hint">Hides ONLY selected apps</string>
+    <string name="hide_applist_tpl_mode_wl_hint">Hides everything EXCEPT selected apps</string>
+
+    <string name="hide_applist_export_success">Exported HMA-OSS config</string>
+    <string name="hide_applist_force_stopped">Force stopped %1$s</string>
+    <string name="hide_applist_import_success">Imported HMA-OSS config</string>
+    <string name="hide_applist_template_create">New template</string>
+    <string name="hide_applist_template_edit">Edit template</string>
+    <string name="hide_applist_template_pick_apps">Selected apps (%1$d)</string>
+    <string name="hide_applist_template_whitelist">Whitelist template</string>
 </resources>
