@@ -22,7 +22,7 @@ import com.android.settings.R
 import com.android.settingslib.metadata.PreferenceAvailabilityProvider
 import com.android.settingslib.metadata.PreferenceMetadata
 import com.android.settingslib.metadata.PreferenceSummaryProvider
-import com.android.settingslib.metadata.preferencesapi.preconditions.PreconditionStability
+import com.android.settingslib.metadata.preferencesapi.Stability
 import com.android.settingslib.preference.PreferenceBinding
 
 class ShinkaiMaintainerPreference :
@@ -47,7 +47,7 @@ class ShinkaiMaintainerPreference :
     override val availabilityDescription =
         "The device must have the Shinkai maintainer system property set."
 
-    override fun getAvailabilityStability() = PreconditionStability.STABLE_UNTIL_APK_UPDATE
+    override fun getAvailabilityStability() = Stability.STABLE_UNTIL_APK_UPDATE
 
     override fun isAvailable(context: Context) = context.hasMaintainer()
 
@@ -58,7 +58,7 @@ class ShinkaiMaintainerPreference :
     }
 
     private fun Context.getMaintainer(): String {
-        val maintainer = SystemProperties.get(ROM_PROPERTY, "")
+        val maintainer = SystemProperties.get(ROM_PROPERTY, "").replace("_", " ")
         return maintainer.ifEmpty { getString(R.string.device_info_default) }
     }
 
