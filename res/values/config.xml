@@ -1176,4 +1176,6 @@
     <!-- Whether Personal Context system settings are enabled on this device -->
     <bool name="config_personalContextSystemSettings">true</bool>
 
+    <!-- Whether to force showing icon on locale picker screen -->
+    <bool name="config_force_showing_icon_on_locale_picker_screen">false</bool>
 </resources>

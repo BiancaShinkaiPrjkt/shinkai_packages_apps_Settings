@@ -494,7 +494,6 @@ public class SettingsGateway {
         SecurityTimelineFragment.class.getName(),
         StatusBarSettings.class.getName(),
             WifiAccelerationFragment.class.getName(),
-            ManageAssist.class.getName(),
             RefreshRateSettings.class.getName(),
             LiveDisplaySettings.class.getName(),
             WifiTetherClientManager.class.getName(),
