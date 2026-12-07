@@ -870,4 +870,17 @@
     <string name="hide_applist_template_edit">Edit template</string>
     <string name="hide_applist_template_pick_apps">Selected apps (%1$d)</string>
     <string name="hide_applist_template_whitelist">Whitelist template</string>
+
+    <!-- Play Store Detach -->
+    <string name="playstore_detach_title">Play Store detach</string>
+    <string name="playstore_detach_summary">Detach installed apps from Play Store updates without Zygisk</string>
+    <string name="playstore_detach_enable_title">Enable Play Store detach</string>
+    <string name="playstore_detach_enable_summary">Hide detached apps from Play Store update checks natively in framework</string>
+    <string name="playstore_detach_count_summary">%1$d app(s) detached from Play Store</string>
+    <string name="playstore_detach_restart_vending">Restart Play Store</string>
+    <string name="playstore_detach_restarted">Play Store restarted</string>
+    <string name="playstore_detach_search_hint">Search apps or package name</string>
+    <string name="playstore_detach_show_system">Show system apps</string>
+    <string name="playstore_detach_empty">No matching apps found</string>
+    <string name="playstore_detach_loading">Loading installed apps…</string>
 </resources>

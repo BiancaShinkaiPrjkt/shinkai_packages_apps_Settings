@@ -183,6 +183,7 @@ import com.android.settings.notification.NotificationAssistantPicker;
 import com.android.settings.notification.PoliteNotificationsPreferenceFragment;
 import com.android.settings.notification.SoundSettings;
 import com.android.settings.notification.StatusBarSettings;
+import com.android.settings.system.spoofing.PlayStoreDetachSettings;
 import com.android.settings.notification.SummarizationPreferenceFragment;
 import com.android.settings.notification.SystemHighlightPreferenceFragment;
 import com.android.settings.notification.app.AppBubbleNotificationSettings;
@@ -411,6 +412,7 @@ public class SettingsGateway {
         AutomaticStorageManagerSettings.class.getName(),
         StorageDashboardFragment.class.getName(),
         SystemDashboardFragment.class.getName(),
+        PlayStoreDetachSettings.class.getName(),
         NetworkDashboardFragment.class.getName(),
         ConnectedDeviceDashboardFragment.class.getName(),
         UsbDefaultFragment.class.getName(),
