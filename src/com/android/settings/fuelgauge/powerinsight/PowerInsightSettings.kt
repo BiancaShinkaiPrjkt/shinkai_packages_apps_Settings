@@ -140,12 +140,13 @@ fun PowerInsightRoot(viewModel: PowerInsightViewModel) {
 
     BackHandler(enabled = showSessionDetails) { showSessionDetails = false }
 
+    val motionScheme = MaterialTheme.motionScheme
     AnimatedContent(
         targetState = showSessionDetails,
         transitionSpec = {
-            val spatial = MaterialTheme.motionScheme.defaultSpatialSpec<androidx.compose.ui.unit.IntOffset>()
-            val effectsIn = MaterialTheme.motionScheme.defaultEffectsSpec<Float>()
-            val effectsOut = MaterialTheme.motionScheme.fastEffectsSpec<Float>()
+            val spatial = motionScheme.defaultSpatialSpec<androidx.compose.ui.unit.IntOffset>()
+            val effectsIn = motionScheme.defaultEffectsSpec<Float>()
+            val effectsOut = motionScheme.fastEffectsSpec<Float>()
             if (targetState) {
                 (slideInHorizontally(spatial) { it / 6 } + fadeIn(effectsIn)) togetherWith
                     (slideOutHorizontally(spatial) { -it / 6 } + fadeOut(effectsOut))
@@ -192,6 +193,7 @@ fun PowerInsightRoot(viewModel: PowerInsightViewModel) {
                         }
                     }
 
+                    val tabMotionScheme = MaterialTheme.motionScheme
                     when {
                         state.loading -> LoadingPane(Modifier.weight(1f))
                         !state.serviceAvailable -> ServiceUnavailablePane(Modifier.weight(1f))
@@ -199,9 +201,9 @@ fun PowerInsightRoot(viewModel: PowerInsightViewModel) {
                             targetState = selectedTab,
                             transitionSpec = {
                                 val forward = targetState > initialState
-                                val spatial = MaterialTheme.motionScheme.defaultSpatialSpec<androidx.compose.ui.unit.IntOffset>()
-                                val effectsIn = MaterialTheme.motionScheme.defaultEffectsSpec<Float>()
-                                val effectsOut = MaterialTheme.motionScheme.fastEffectsSpec<Float>()
+                                val spatial = tabMotionScheme.defaultSpatialSpec<androidx.compose.ui.unit.IntOffset>()
+                                val effectsIn = tabMotionScheme.defaultEffectsSpec<Float>()
+                                val effectsOut = tabMotionScheme.fastEffectsSpec<Float>()
                                 val shift: (Int) -> Int = { full -> full / 8 }
                                 (
                                     slideInHorizontally(spatial) {
@@ -320,11 +322,12 @@ private fun MonitorHeroCard(
                     text = stringResource(R.string.power_insight_title),
                     style = PowerInsightType.tileMetric,
                 )
+                val statusMotionScheme = MaterialTheme.motionScheme
                 AnimatedContent(
                     targetState = status,
                     transitionSpec = {
-                        fadeIn(MaterialTheme.motionScheme.fastEffectsSpec()) togetherWith
-                            fadeOut(MaterialTheme.motionScheme.fastEffectsSpec())
+                        fadeIn(statusMotionScheme.fastEffectsSpec()) togetherWith
+                            fadeOut(statusMotionScheme.fastEffectsSpec())
                     },
                     label = "heroStatus",
                 ) { text ->

@@ -284,16 +284,16 @@ class HideAppListSettings : SettingsPreferenceFragment() {
                             val next = ui.rules.toMutableMap()
                             val existing = next[app.packageName]
                             val base = existing ?: ui.defaultConfig ?: AppRule(
-                                enabled = enable,
-                                whitelist = false,
-                                excludeSystemApps = true,
-                                enforceDataIsolation = false,
-                                hideDevSettings = false,
-                                hideAccessibility = false,
-                                hideIme = false,
-                                templates = emptySet(),
-                                extraApps = emptySet(),
-                                resolvedApps = emptySet(),
+                                enable,
+                                false,
+                                true,
+                                false,
+                                false,
+                                false,
+                                false,
+                                emptySet<String>(),
+                                emptySet<String>(),
+                                emptySet<String>(),
                             )
                             next[app.packageName] = HideAppListPolicy.resolveRule(
                                 base.withEnabled(enable),
