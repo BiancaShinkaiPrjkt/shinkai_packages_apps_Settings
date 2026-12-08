@@ -107,6 +107,11 @@
     <string name="wifi_acceleration_cellular_boost_title">Wi-Fi + Mobile data boost</string>
     <string name="wifi_acceleration_cellular_boost_summary">Keep mobile data active alongside Wi-Fi for faster failover and dual-path acceleration</string>
     <string name="wifi_acceleration_footer">Dual-band Wi-Fi requires two saved networks on separate frequency bands (2.4 GHz and 5/6 GHz). Wi-Fi + Mobile data boost may consume mobile data and slightly increase battery usage.</string>
+    <string name="wifi_acceleration_secondary_ssid_title">Secondary Wi-Fi network</string>
+    <string name="wifi_acceleration_secondary_ssid_dialog_title">Choose secondary Wi-Fi network</string>
+    <string name="wifi_acceleration_secondary_ssid_auto">Automatic (any saved network on other band)</string>
+    <string name="wifi_acceleration_secondary_ssid_enable_hint">Turn on Dual-band Wi-Fi to choose a secondary network</string>
+    <string name="wifi_acceleration_secondary_ssid_none">No other saved Wi-Fi networks found</string>
 
     <!-- PowerInsight -->
     <string name="power_insight_title">PowerInsight</string>
