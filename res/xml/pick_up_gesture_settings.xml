@@ -33,7 +33,7 @@
 
     <PreferenceCategory
         android:key="ambient_display_pickup"
-        android:title="@string/ambient_display_pickup_summary" />
+        android:title="@string/ambient_display_pickup_summary" >
 
     <com.android.settings.custom.preference.SecureSettingSwitchPreference
         android:key="doze_pick_up_gesture_ambient"
@@ -41,4 +41,5 @@
         android:summary="@string/doze_gesture_ambient_summary"
         android:defaultValue="false" />
 
+    </PreferenceCategory>
 </PreferenceScreen>

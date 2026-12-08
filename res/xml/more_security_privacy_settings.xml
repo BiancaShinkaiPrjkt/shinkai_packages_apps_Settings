@@ -129,6 +129,12 @@
             android:fragment="com.android.settings.network.telephony.CellularSecuritySettingsFragment"
             settings:controller="com.android.settings.network.CellularSecurityPreferenceController"
             settings:searchable="false"/>
+
+        <com.android.settings.custom.preference.GlobalSettingSwitchPreference
+            android:key="window_ignore_secure"
+            android:title="@string/ignore_window_secure_title"
+            android:summary="@string/ignore_window_secure_summary"
+            android:defaultValue="false"/>
     </PreferenceCategory>
 
     <!-- Security section. -->
@@ -136,7 +142,7 @@
     <PreferenceCategory
         android:order="200"
         android:key="security_category"
-        android:title="@string/security_header" />
+        android:title="@string/security_header">
 
     <Preference
         android:order="230"
@@ -238,13 +244,6 @@
         android:fragment="com.android.settings.security.MemtagPage"
         settings:controller="com.android.settings.security.MemtagPagePreferenceController" />
 
-    <com.android.settings.custom.preference.GlobalSettingSwitchPreference
-        android:order="92"
-        android:key="window_ignore_secure"
-        android:title="@string/ignore_window_secure_title"
-        android:summary="@string/ignore_window_secure_summary"
-        android:defaultValue="false"/>
-
     <Preference
         android:order="310"
         android:key="binary_transparency_settings"
@@ -254,4 +253,5 @@
         android:fragment="com.android.settings.binarytransparency.BinaryTransparencyFragment"
         settings:controller="com.android.settings.binarytransparency.BinaryTransparencyPreferenceController" />
 
+    </PreferenceCategory>
 </PreferenceScreen>

@@ -171,12 +171,6 @@
             settings:controller="com.android.settings.users.MultiUserPreferenceController"/>
 
         <Preference
-            android:key="icon_manager"
-            android:title="@string/icon_manager_title"
-            android:summary="@string/icon_manager_summary"
-            android:icon="@drawable/ic_steppers">
-            <intent android:action="com.android.settings.action.STATUS_BAR_TUNER" />
-        </Preference>
             android:key="status_bar_settings"
             android:title="@string/status_bar_settings_title"
             android:icon="@drawable/ic_steppers"

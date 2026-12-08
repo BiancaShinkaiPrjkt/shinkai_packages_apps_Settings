@@ -58,7 +58,7 @@ class ShinkaiMaintainerPreference :
     }
 
     private fun Context.getMaintainer(): String {
-        val maintainer = SystemProperties.get(ROM_PROPERTY, "").replace("_", " ")
+        val maintainer = SystemProperties.get(ROM_PROPERTY, "").replace("_", " ").replace("_", " ").replace("_", " ").replace("_", " ")
         return maintainer.ifEmpty { getString(R.string.device_info_default) }
     }
 
