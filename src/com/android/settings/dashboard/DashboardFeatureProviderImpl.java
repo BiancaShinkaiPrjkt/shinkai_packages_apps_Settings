@@ -504,11 +504,16 @@ public class DashboardFeatureProviderImpl implements DashboardFeatureProvider {
                 }
                 if (icon == null) {
                     Log.w(TAG, "Failed to get icon from uri " + uri);
+                    final Icon fallbackIcon = tile.getIcon(preference.getContext());
+                    if (fallbackIcon != null) {
+                        setPreferenceIcon(preference, tile, forceRoundedIcon,
+                                tile.getPackageName(), fallbackIcon, false);
+                    }
                     return;
                 }
 
                 final String iconPackage = (iconInfo != null) ? iconInfo.first : null;
-                setPreferenceIcon(preference, tile, forceRoundedIcon, iconPackage, icon);
+                setPreferenceIcon(preference, tile, forceRoundedIcon, iconPackage, icon, true);
             });
             return;
         }
@@ -519,15 +524,25 @@ public class DashboardFeatureProviderImpl implements DashboardFeatureProvider {
         if (tileIcon == null) {
             return;
         }
-        setPreferenceIcon(preference, tile, forceRoundedIcon, tile.getPackageName(), tileIcon);
+        setPreferenceIcon(preference, tile, forceRoundedIcon, tile.getPackageName(), tileIcon, false);
     }
 
     private void setPreferenceIcon(Preference preference, Tile tile, boolean forceRoundedIcon,
-            @Nullable String iconPackage, Icon icon) {
+            @Nullable String iconPackage, Icon icon, boolean fallbackToStaticIcon) {
         icon.loadDrawableAsync(preference.getContext(), iconDrawable -> {
             if (iconDrawable == null) {
                 Log.w(TAG, "Set null preference icon for: " + iconPackage);
-                preference.setIcon(null);
+                if (fallbackToStaticIcon) {
+                    final Icon fallbackIcon = tile.getIcon(preference.getContext());
+                    if (fallbackIcon != null) {
+                        setPreferenceIcon(preference, tile, forceRoundedIcon,
+                                tile.getPackageName(), fallbackIcon, false);
+                        return;
+                    }
+                }
+                if (preference.getIcon() == null) {
+                    preference.setIcon(null);
+                }
                 return;
             }
             // Handle homepage icons

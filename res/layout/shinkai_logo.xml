@@ -21,14 +21,14 @@
     android:gravity="center"
     android:paddingStart="24dp"
     android:paddingEnd="24dp"
-    android:paddingTop="12dp"
-    android:paddingBottom="8dp"
+    android:paddingTop="16dp"
+    android:paddingBottom="12dp"
     android:selectable="false"
     android:clickable="false">
 
     <FrameLayout
-        android:layout_width="56dp"
-        android:layout_height="56dp"
+        android:layout_width="72dp"
+        android:layout_height="72dp"
         android:clickable="false">
 
         <ImageView
@@ -53,7 +53,7 @@
     <LinearLayout
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
-        android:layout_marginStart="12dp"
+        android:layout_marginStart="14dp"
         android:orientation="horizontal"
         android:gravity="center_vertical"
         android:clickable="false">
@@ -65,7 +65,7 @@
 
             <View
                 android:layout_width="0dp"
-                android:layout_height="12dp"
+                android:layout_height="14dp"
                 android:layout_alignStart="@id/bianca_brand_text"
                 android:layout_alignEnd="@id/bianca_brand_text"
                 android:layout_alignBottom="@id/bianca_brand_text"
@@ -80,7 +80,7 @@
                 android:paddingStart="4dp"
                 android:paddingEnd="4dp"
                 android:text="Bianca"
-                android:textSize="28sp"
+                android:textSize="34sp"
                 android:letterSpacing="-0.025"
                 android:fontFamily="google-sans-medium"
                 android:textStyle="bold"
@@ -94,7 +94,7 @@
             android:layout_height="wrap_content"
             android:layout_marginStart="6dp"
             android:text="Project"
-            android:textSize="28sp"
+            android:textSize="34sp"
             android:letterSpacing="-0.02"
             android:fontFamily="google-sans"
             android:textColor="?android:attr/textColorSecondary"
