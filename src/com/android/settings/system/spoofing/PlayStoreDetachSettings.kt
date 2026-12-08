@@ -228,29 +228,23 @@ class PlayStoreDetachSettings : SettingsPreferenceFragment() {
                 }
             }
 
-            Row(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .padding(horizontal = SettingsSpace.small1),
-                horizontalArrangement = Arrangement.spacedBy(8.dp),
-                verticalAlignment = Alignment.CenterVertically,
+            AppPickerSearchField(
+                query = searchQuery,
+                onQueryChange = { searchQuery = it },
+                placeholder = stringResource(R.string.playstore_detach_search_hint),
+            )
+            Spacer(Modifier.height(SettingsSpace.small1))
+            FilledTonalButton(
+                onClick = ::restartPlayStore,
+                modifier = Modifier.fillMaxWidth(),
             ) {
-                Box(modifier = Modifier.weight(1f)) {
-                    AppPickerSearchField(
-                        query = searchQuery,
-                        onQueryChange = { searchQuery = it },
-                        placeholder = stringResource(R.string.playstore_detach_search_hint),
-                    )
-                }
-                FilledTonalButton(onClick = ::restartPlayStore) {
-                    Icon(
-                        imageVector = Icons.Rounded.Refresh,
-                        contentDescription = null,
-                        modifier = Modifier.size(18.dp),
-                    )
-                    Spacer(Modifier.width(6.dp))
-                    Text(stringResource(R.string.playstore_detach_restart_vending))
-                }
+                Icon(
+                    imageVector = Icons.Rounded.Refresh,
+                    contentDescription = null,
+                    modifier = Modifier.size(18.dp),
+                )
+                Spacer(Modifier.width(6.dp))
+                Text(stringResource(R.string.playstore_detach_restart_vending))
             }
 
             Spacer(Modifier.height(SettingsSpace.small1))
