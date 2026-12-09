@@ -215,8 +215,9 @@ import com.android.settings.webview.WebViewAppPicker;
 import com.android.settings.wfd.WifiDisplaySettings;
 import com.android.settings.wifi.ConfigureWifiSettings;
 import com.android.settings.system.spoofing.HideAppListSettings;
-import com.android.settings.wifi.WifiAPITest;
+import com.android.settings.system.spoofing.PlayStoreDetachSettings;
 import com.android.settings.wifi.WifiAccelerationFragment;
+import com.android.settings.wifi.WifiAPITest;
 import com.android.settings.wifi.WifiInfo;
 import com.android.settings.wifi.calling.WifiCallingDisclaimerFragment;
 import com.android.settings.wifi.calling.WifiCallingSettings;
@@ -243,6 +244,7 @@ public class SettingsGateway {
             ConfigureWifiSettings.class.getName(),
             WifiAccelerationFragment.class.getName(),
             HideAppListSettings.class.getName(),
+            PlayStoreDetachSettings.class.getName(),
             SavedAccessPointsWifiSettings2.class.getName(),
             TetherSettings.class.getName(),
             SmartAutoRotatePreferenceFragment.class.getName(),
