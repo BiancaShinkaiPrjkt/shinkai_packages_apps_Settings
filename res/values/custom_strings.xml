@@ -837,6 +837,18 @@
     <string name="playstore_detach_empty">No matching apps found</string>
     <string name="playstore_detach_loading">Loading installed apps…</string>
 
+    <!-- Isolation Policy -->
+    <string name="isolation_policy_title">Isolation Policy</string>
+    <string name="isolation_policy_summary">Dirty Sepolicy Bypass</string>
+    <string name="isolation_policy_enable_title">Enable Isolation Policy</string>
+    <string name="isolation_policy_enable_summary">Block app zygote forks for selected apps to prevent SELinux policy probing</string>
+    <string name="isolation_policy_count_summary">%1$d app(s) isolated</string>
+    <string name="isolation_policy_show_system">Show system apps</string>
+    <string name="isolation_policy_search_hint">Search apps or package name</string>
+    <string name="isolation_policy_empty">No matching apps found</string>
+    <string name="isolation_policy_loading">Loading installed apps…</string>
+    <string name="isolation_policy_applied">Applied to %1$s</string>
+
     <string name="app_hide_export_json">Export HMA-OSS JSON</string>
     <string name="app_hide_import_json">Import HMA-OSS JSON</string>
     <string name="app_hide_presets_reloading">Rescanning installed APKs…</string>

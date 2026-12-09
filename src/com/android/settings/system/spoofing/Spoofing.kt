@@ -119,6 +119,8 @@ class Spoofing : SettingsPreferenceFragment() {
         private const val HIDE_APPLIST_ENABLED_KEY = Settings.Secure.SPOOF_HIDE_APPLIST_ENABLED
         private const val PLAYSTORE_DETACH_ENABLED_KEY =
             Settings.Secure.SPOOF_PLAYSTORE_DETACH_ENABLED
+        private const val ISOLATION_POLICY_ENABLED_KEY =
+            Settings.Secure.SPOOF_ISOLATION_POLICY_ENABLED
         private const val PI_PHOTOS_SPOOF = "pi_photos_spoof"
         private const val PI_SNAPCHAT_SPOOF = "pi_snapchat_spoof"
 
@@ -165,6 +167,9 @@ class Spoofing : SettingsPreferenceFragment() {
             }
             var detachEnabled by remember(refreshKey) {
                 mutableStateOf(Settings.Secure.getInt(resolver, PLAYSTORE_DETACH_ENABLED_KEY, 0) != 0)
+            }
+            var isolationPolicyEnabled by remember(refreshKey) {
+                mutableStateOf(Settings.Secure.getInt(resolver, ISOLATION_POLICY_ENABLED_KEY, 0) != 0)
             }
             var photosSpoof by remember(refreshKey) {
                 mutableStateOf(Settings.Secure.getInt(resolver, PI_PHOTOS_SPOOF, 1) != 0)
@@ -252,6 +257,24 @@ class Spoofing : SettingsPreferenceFragment() {
                                 onOpen(
                                     PlayStoreDetachSettings::class.java,
                                     R.string.playstore_detach_title,
+                                )
+                            },
+                        )
+                    }
+                    item {
+                        ExpressiveSwitchNavRow(
+                            title = stringResource(R.string.isolation_policy_title),
+                            summary = stringResource(R.string.isolation_policy_summary),
+                            checked = isolationPolicyEnabled,
+                            onCheckedChange = {
+                                isolationPolicyEnabled = it
+                                Settings.Secure.putInt(
+                                    resolver, ISOLATION_POLICY_ENABLED_KEY, if (it) 1 else 0)
+                            },
+                            onClick = {
+                                onOpen(
+                                    IsolationPolicySettings::class.java,
+                                    R.string.isolation_policy_title,
                                 )
                             },
                         )
