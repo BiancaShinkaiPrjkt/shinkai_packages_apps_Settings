@@ -47,6 +47,13 @@
     <com.android.settingslib.widget.UntitledPreferenceCategory
         android:key="power_usage_summary_category">
         <Preference
+            android:key="power_insight"
+            android:title="@string/power_insight_title"
+            android:summary="@string/power_insight_summary"
+            android:fragment="com.android.settings.fuelgauge.powerinsight.PowerInsightSettings"
+            settings:keywords="@string/power_insight_keywords" />
+
+        <Preference
             android:fragment="com.android.settings.fuelgauge.batteryusage.PowerUsageAdvanced"
             android:key="battery_usage_summary"
             android:title="@string/advanced_battery_preference_title"
