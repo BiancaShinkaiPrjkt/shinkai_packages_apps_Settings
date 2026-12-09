@@ -59,6 +59,7 @@ import android.util.Pair;
 import android.widget.Toast;
 
 import androidx.annotation.ColorRes;
+import androidx.annotation.DrawableRes;
 import androidx.annotation.Nullable;
 import androidx.annotation.VisibleForTesting;
 import androidx.fragment.app.FragmentActivity;
@@ -508,6 +509,13 @@ public class DashboardFeatureProviderImpl implements DashboardFeatureProvider {
                     if (fallbackIcon != null) {
                         setPreferenceIcon(preference, tile, forceRoundedIcon,
                                 tile.getPackageName(), fallbackIcon, false);
+                    } else {
+                        final int localResId = getLocalHomepageFallbackIcon(tile);
+                        if (localResId != 0) {
+                            setPreferenceIcon(preference, tile, forceRoundedIcon,
+                                    mContext.getPackageName(),
+                                    Icon.createWithResource(mContext, localResId), false);
+                        }
                     }
                     return;
                 }
@@ -537,6 +545,15 @@ public class DashboardFeatureProviderImpl implements DashboardFeatureProvider {
                     if (fallbackIcon != null) {
                         setPreferenceIcon(preference, tile, forceRoundedIcon,
                                 tile.getPackageName(), fallbackIcon, false);
+                        return;
+                    }
+                }
+                if (!TextUtils.equals(mContext.getPackageName(), iconPackage)) {
+                    final int localResId = getLocalHomepageFallbackIcon(tile);
+                    if (localResId != 0) {
+                        setPreferenceIcon(preference, tile, forceRoundedIcon,
+                                mContext.getPackageName(),
+                                Icon.createWithResource(mContext, localResId), false);
                         return;
                     }
                 }
@@ -593,6 +610,21 @@ public class DashboardFeatureProviderImpl implements DashboardFeatureProvider {
         return roundedIcon;
     }
 
+    @DrawableRes
+    private int getLocalHomepageFallbackIcon(Tile tile) {
+        if (!TextUtils.equals(tile.getCategory(), CategoryKey.CATEGORY_HOMEPAGE)) {
+            return 0;
+        }
+        final String key = tile.getKey(mContext);
+        final String cn = tile.getComponentName();
+        final String keyLower = key != null ? key.toLowerCase() : "";
+        final String cnLower = cn != null ? cn.toLowerCase() : "";
+        if (keyLower.contains("backup") || cnLower.contains("backup")) {
+            return R.drawable.ic_settings_backup;
+        }
+        return 0;
+    }
+
     @VisibleForTesting
     ColorScheme getColorScheme(Tile tile) {
         String schemeName = tile.getIconColorScheme(mContext);
@@ -602,6 +634,9 @@ public class DashboardFeatureProviderImpl implements DashboardFeatureProvider {
                 return scheme;
             }
             Log.w(TAG, "Invalid color scheme: " + schemeName);
+        }
+        if (getLocalHomepageFallbackIcon(tile) == R.drawable.ic_settings_backup) {
+            return ColorScheme.blue;
         }
         Log.w(TAG, "No color scheme found for " + tile.getComponentName()
                 + ", fallback to the default one.");
