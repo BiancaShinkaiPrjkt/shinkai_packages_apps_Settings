@@ -116,6 +116,9 @@ class Spoofing : SettingsPreferenceFragment() {
 
         private const val TRICKYSTORE_ENABLED_KEY = "spoof_trickystore_enabled"
         private const val PIF_ENABLED_KEY = "spoof_pif_enabled"
+        private const val HIDE_APPLIST_ENABLED_KEY = Settings.Secure.SPOOF_HIDE_APPLIST_ENABLED
+        private const val PLAYSTORE_DETACH_ENABLED_KEY =
+            Settings.Secure.SPOOF_PLAYSTORE_DETACH_ENABLED
         private const val PI_PHOTOS_SPOOF = "pi_photos_spoof"
         private const val PI_SNAPCHAT_SPOOF = "pi_snapchat_spoof"
 
@@ -156,6 +159,12 @@ class Spoofing : SettingsPreferenceFragment() {
             }
             var pifEnabled by remember(refreshKey) {
                 mutableStateOf(Settings.System.getInt(resolver, PIF_ENABLED_KEY, 1) != 0)
+            }
+            var hideApplistEnabled by remember(refreshKey) {
+                mutableStateOf(Settings.Secure.getInt(resolver, HIDE_APPLIST_ENABLED_KEY, 0) != 0)
+            }
+            var detachEnabled by remember(refreshKey) {
+                mutableStateOf(Settings.Secure.getInt(resolver, PLAYSTORE_DETACH_ENABLED_KEY, 0) != 0)
             }
             var photosSpoof by remember(refreshKey) {
                 mutableStateOf(Settings.Secure.getInt(resolver, PI_PHOTOS_SPOOF, 1) != 0)
@@ -211,6 +220,39 @@ class Spoofing : SettingsPreferenceFragment() {
                             },
                             onClick = {
                                 onOpen(PlayIntegrityFix::class.java, R.string.play_integrity_fix_title)
+                            },
+                        )
+                    }
+                    item {
+                        ExpressiveSwitchNavRow(
+                            title = stringResource(R.string.hide_applist_title),
+                            summary = stringResource(R.string.hide_applist_summary),
+                            checked = hideApplistEnabled,
+                            onCheckedChange = {
+                                hideApplistEnabled = it
+                                Settings.Secure.putInt(
+                                    resolver, HIDE_APPLIST_ENABLED_KEY, if (it) 1 else 0)
+                            },
+                            onClick = {
+                                onOpen(HideAppListSettings::class.java, R.string.hide_applist_title)
+                            },
+                        )
+                    }
+                    item {
+                        ExpressiveSwitchNavRow(
+                            title = stringResource(R.string.playstore_detach_title),
+                            summary = stringResource(R.string.playstore_detach_summary),
+                            checked = detachEnabled,
+                            onCheckedChange = {
+                                detachEnabled = it
+                                Settings.Secure.putInt(
+                                    resolver, PLAYSTORE_DETACH_ENABLED_KEY, if (it) 1 else 0)
+                            },
+                            onClick = {
+                                onOpen(
+                                    PlayStoreDetachSettings::class.java,
+                                    R.string.playstore_detach_title,
+                                )
                             },
                         )
                     }

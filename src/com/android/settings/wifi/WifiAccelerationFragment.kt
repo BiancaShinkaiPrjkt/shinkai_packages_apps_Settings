@@ -17,6 +17,10 @@
 package com.android.settings.wifi
 
 import android.app.settings.SettingsEnums
+import android.database.ContentObserver
+import android.os.Handler
+import android.os.Looper
+import android.provider.Settings
 import com.android.settings.R
 import com.android.settings.dashboard.DashboardFragment
 import com.android.settings.search.BaseSearchIndexProvider
@@ -25,11 +29,43 @@ import com.android.settingslib.search.SearchIndexable
 @SearchIndexable
 class WifiAccelerationFragment : DashboardFragment() {
 
+    private var observer: ContentObserver? = null
+
     override fun getMetricsCategory(): Int = SettingsEnums.CONFIGURE_WIFI
 
     override fun getLogTag(): String = TAG
 
     override fun getPreferenceScreenResId(): Int = R.xml.wifi_acceleration_settings
+
+    override fun onStart() {
+        super.onStart()
+        val resolver = context?.contentResolver ?: return
+        val contentObserver =
+            object : ContentObserver(Handler(Looper.getMainLooper())) {
+                override fun onChange(selfChange: Boolean) {
+                    updatePreferenceStates()
+                }
+            }
+        resolver.registerContentObserver(
+            Settings.Global.getUriFor(WifiAccelerationPreferenceController.KEY_DUAL_WIFI),
+            false,
+            contentObserver,
+        )
+        resolver.registerContentObserver(
+            Settings.Global.getUriFor(
+                WifiAccelerationPreferenceController.KEY_DUAL_WIFI_SECONDARY_SSID
+            ),
+            false,
+            contentObserver,
+        )
+        observer = contentObserver
+    }
+
+    override fun onStop() {
+        observer?.let { context?.contentResolver?.unregisterContentObserver(it) }
+        observer = null
+        super.onStop()
+    }
 
     companion object {
         private const val TAG = "WifiAccelerationFrag"

@@ -21,14 +21,14 @@
     android:gravity="center"
     android:paddingStart="24dp"
     android:paddingEnd="24dp"
-    android:paddingTop="32dp"
-    android:paddingBottom="24dp"
+    android:paddingTop="16dp"
+    android:paddingBottom="12dp"
     android:selectable="false"
     android:clickable="false">
 
     <FrameLayout
-        android:layout_width="68dp"
-        android:layout_height="68dp"
+        android:layout_width="72dp"
+        android:layout_height="72dp"
         android:clickable="false">
 
         <ImageView
@@ -58,40 +58,43 @@
         android:gravity="center_vertical"
         android:clickable="false">
 
-        <FrameLayout
+        <RelativeLayout
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:clickable="false">
 
             <View
-                android:layout_width="match_parent"
+                android:layout_width="0dp"
                 android:layout_height="14dp"
-                android:layout_gravity="bottom"
+                android:layout_alignStart="@id/bianca_brand_text"
+                android:layout_alignEnd="@id/bianca_brand_text"
+                android:layout_alignBottom="@id/bianca_brand_text"
                 android:layout_marginBottom="2dp"
                 android:background="@drawable/bg_bianca_highlight"
                 android:clickable="false" />
 
             <TextView
+                android:id="@+id/bianca_brand_text"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:paddingStart="4dp"
                 android:paddingEnd="4dp"
                 android:text="Bianca"
-                android:textSize="32sp"
+                android:textSize="34sp"
                 android:letterSpacing="-0.025"
                 android:fontFamily="google-sans-medium"
                 android:textStyle="bold"
                 android:textColor="?android:attr/textColorPrimary"
                 android:includeFontPadding="false"
                 android:clickable="false" />
-        </FrameLayout>
+        </RelativeLayout>
 
         <TextView
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:layout_marginStart="6dp"
             android:text="Project"
-            android:textSize="32sp"
+            android:textSize="34sp"
             android:letterSpacing="-0.02"
             android:fontFamily="google-sans"
             android:textColor="?android:attr/textColorSecondary"

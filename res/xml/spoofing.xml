@@ -28,6 +28,20 @@
             android:title="@string/play_integrity_fix_title"
             android:summary="@string/play_integrity_fix_summary"
             android:fragment="com.android.settings.system.spoofing.PlayIntegrityFix" />
+
+        <!-- Hide My Applist -->
+        <Preference
+            android:key="spoof_hide_applist_enabled"
+            android:title="@string/hide_applist_title"
+            android:summary="@string/hide_applist_summary"
+            android:fragment="com.android.settings.system.spoofing.HideAppListSettings" />
+
+        <!-- Play Store Detach -->
+        <Preference
+            android:key="spoof_playstore_detach_enabled"
+            android:title="@string/playstore_detach_title"
+            android:summary="@string/playstore_detach_summary"
+            android:fragment="com.android.settings.system.spoofing.PlayStoreDetachSettings" />
     </PreferenceCategory>
 
     <!-- Device Identity -->

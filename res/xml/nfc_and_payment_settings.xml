@@ -47,5 +47,11 @@
             settings:userRestriction="no_near_field_communication_radio"
             settings:controller="com.android.settings.nfc.SecureNfcPreferenceController"
             android:summary="@string/nfc_secure_toggle_summary"/>
+
+        <Preference
+            android:key="nfc_access_card"
+            android:title="@string/nfc_access_card_title"
+            android:summary="@string/summary_placeholder"
+            settings:controller="com.android.settings.nfc.accesscard.NfcAccessCardPreferenceController" />
     </PreferenceCategory>
 </PreferenceScreen>
