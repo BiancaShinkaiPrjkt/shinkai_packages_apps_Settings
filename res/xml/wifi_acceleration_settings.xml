@@ -26,6 +26,11 @@
         android:summary="@string/wifi_acceleration_dual_wifi_summary"
         settings:controller="com.android.settings.wifi.DualWifiPreferenceController" />
 
+    <Preference
+        android:key="wifi_acceleration_secondary_ssid"
+        android:title="@string/wifi_acceleration_secondary_ssid_title"
+        settings:controller="com.android.settings.wifi.DualWifiSecondarySsidPreferenceController" />
+
     <SwitchPreferenceCompat
         android:key="wifi_acceleration_cellular_boost"
         android:title="@string/wifi_acceleration_cellular_boost_title"
