@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+     SPDX-FileCopyrightText: 2026 Bianca Project
+     SPDX-License-Identifier: Apache-2.0
+-->
+<resources xmlns:xliff="urn:oasis:names:tc:xliff:document:1.2">
+    <!-- Isolation Policy -->
+    <string name="isolation_policy_title">Isolation Policy</string>
+    <string name="isolation_policy_summary">Dirty Sepolicy Bypass</string>
+    <string name="isolation_policy_enable_title">Aktifkan Isolation Policy</string>
+    <string name="isolation_policy_enable_summary">Blokir fork app zygote untuk aplikasi terpilih guna mencegah deteksi SELinux</string>
+    <string name="isolation_policy_count_summary">%1$d aplikasi diisolasi</string>
+    <string name="isolation_policy_show_system">Tampilkan aplikasi sistem</string>
+    <string name="isolation_policy_search_hint">Cari aplikasi atau nama paket</string>
+    <string name="isolation_policy_empty">Tidak ada aplikasi yang cocok</string>
+    <string name="isolation_policy_loading">Memuat aplikasi terpasang…</string>
+    <string name="isolation_policy_applied">Diterapkan ke %1$s</string>
+</resources>
