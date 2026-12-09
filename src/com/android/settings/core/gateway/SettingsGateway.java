@@ -214,6 +214,7 @@ import com.android.settings.wallpaper.WallpaperTypeSettings;
 import com.android.settings.webview.WebViewAppPicker;
 import com.android.settings.wfd.WifiDisplaySettings;
 import com.android.settings.wifi.ConfigureWifiSettings;
+import com.android.settings.system.spoofing.HideAppListSettings;
 import com.android.settings.wifi.WifiAPITest;
 import com.android.settings.wifi.WifiAccelerationFragment;
 import com.android.settings.wifi.WifiInfo;
@@ -241,6 +242,7 @@ public class SettingsGateway {
             WifiNetworkDetailsFragment.class.getName(),
             ConfigureWifiSettings.class.getName(),
             WifiAccelerationFragment.class.getName(),
+            HideAppListSettings.class.getName(),
             SavedAccessPointsWifiSettings2.class.getName(),
             TetherSettings.class.getName(),
             SmartAutoRotatePreferenceFragment.class.getName(),
