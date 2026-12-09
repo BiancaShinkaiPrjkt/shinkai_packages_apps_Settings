@@ -87,6 +87,12 @@
     <com.android.settingslib.widget.UntitledPreferenceCategory
         android:key="wifi_ext_category">
       <Preference
+          android:key="wifi_acceleration"
+          android:title="@string/wifi_acceleration_title"
+          android:fragment="com.android.settings.wifi.WifiAccelerationFragment"
+          settings:controller="com.android.settings.wifi.WifiAccelerationPreferenceController"/>
+
+      <Preference
           android:key="configure_network_settings"
           android:title="@string/network_and_internet_preferences_title"
           settings:allowDividerAbove="true"

@@ -51,5 +51,7 @@ class WifiAccelerationPreferenceController(context: Context, key: String) :
     companion object {
         const val KEY_DUAL_WIFI = "wifi_acceleration_dual_wifi"
         const val KEY_CELLULAR_BOOST = "wifi_acceleration_cellular_boost"
+        const val KEY_DUAL_WIFI_SECONDARY_SSID = "wifi_acceleration_dual_wifi_secondary_ssid"
+        const val KEY_DUAL_WIFI_SECONDARY_BSSID = "wifi_acceleration_dual_wifi_secondary_bssid"
     }
 }
