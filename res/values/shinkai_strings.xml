@@ -113,4 +113,6 @@
     <string name="wifi_acceleration_cellular_boost_title">Wi-Fi + Mobile data boost</string>
     <string name="wifi_acceleration_cellular_boost_summary">Keep mobile data active alongside Wi-Fi for faster failover and dual-path acceleration</string>
     <string name="wifi_acceleration_footer">Dual-band Wi-Fi requires two saved networks on separate frequency bands (2.4 GHz and 5/6 GHz). Wi-Fi + Mobile data boost may consume mobile data and slightly increase battery usage.</string>
+    <string name="nfc_access_card_title">NFC Access Card</string>
+    <string name="nfc_access_card_default_mode_summary">Default mode (Random UID)</string>
 </resources>
