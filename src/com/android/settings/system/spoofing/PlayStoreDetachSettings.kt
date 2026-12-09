@@ -57,6 +57,7 @@ import com.android.settings.security.applock.ExpressiveRow
 import com.android.settings.security.applock.ExpressiveScreen
 import com.android.settings.security.applock.ExpressiveSwitchRow
 import com.android.settings.security.applock.ExpressiveTheme
+import com.android.settings.security.applock.expressiveInset
 import com.android.settingslib.spa.framework.theme.SettingsSpace
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -228,15 +229,18 @@ class PlayStoreDetachSettings : SettingsPreferenceFragment() {
                 }
             }
 
-            AppPickerSearchField(
-                query = searchQuery,
-                onQueryChange = { searchQuery = it },
-                placeholder = stringResource(R.string.playstore_detach_search_hint),
-            )
+            Spacer(Modifier.height(SettingsSpace.extraSmall4))
+            Box(modifier = Modifier.fillMaxWidth().expressiveInset()) {
+                AppPickerSearchField(
+                    query = searchQuery,
+                    onQueryChange = { searchQuery = it },
+                    placeholder = stringResource(R.string.playstore_detach_search_hint),
+                )
+            }
             Spacer(Modifier.height(SettingsSpace.small1))
             FilledTonalButton(
                 onClick = ::restartPlayStore,
-                modifier = Modifier.fillMaxWidth(),
+                modifier = Modifier.fillMaxWidth().expressiveInset(),
             ) {
                 Icon(
                     imageVector = Icons.Rounded.Refresh,
