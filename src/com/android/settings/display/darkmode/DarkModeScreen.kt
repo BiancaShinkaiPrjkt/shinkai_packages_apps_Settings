@@ -112,6 +112,7 @@ abstract class BaseDarkModeScreen(context: Context, val isUiOnly: Boolean) :
             +DarkModeTopIntroPreference()
             +DarkModeMainSwitchPreference(darkModeStorage, isUiOnly)
             +TwilightLocationPreference()
+            val modeStorage = DarkThemeModeStorage(context)
             if (android.view.accessibility.Flags.forceInvertColor()) {
                 +PreferenceCategory(
                     key = "dark_theme_group",
@@ -119,12 +120,21 @@ abstract class BaseDarkModeScreen(context: Context, val isUiOnly: Boolean) :
                     title = R.string.dark_theme_version_category,
                 ) +=
                     {
-                        val modeStorage = DarkThemeModeStorage(context)
                         +StandardDarkModeSelectorPreference(modeStorage, isUiOnly)
                         +ExpandedDarkModeSelectorPreference(modeStorage, isUiOnly)
+                        +DarkModeBlackThemePreference(modeStorage, isUiOnly)
+                    }
+            } else {
+                +PreferenceCategory(
+                    key = "dark_theme_group",
+                    purpose = R.string.dark_theme_group_purpose,
+                    title = R.string.dark_theme_version_category,
+                ) +=
+                    {
+                        +StandardDarkModeSelectorPreference(modeStorage, isUiOnly)
+                        +DarkModeBlackThemePreference(modeStorage, isUiOnly)
                     }
             }
-            +DarkModeBlackThemePreference(context, darkModeStorage)
             +PreferenceCategory(
                 key = "display_category",
                 purpose = R.string.display_category_purpose,

@@ -18,37 +18,40 @@ package com.android.settings.display.darkmode
 
 import android.content.Context
 import android.provider.Settings
-import androidx.preference.SwitchPreferenceCompat
 import com.android.settings.R
-import com.android.settingslib.metadata.BooleanValuePreference
-import com.android.settingslib.metadata.PreferenceMetadata
-import com.android.settingslib.preference.PreferenceBinding
+import com.android.settingslib.metadata.SensitivityLevel
+import com.android.settingslib.metadata.UI_ONLY_PREFERENCE
 
-class DarkModeBlackThemePreference(context: Context, private val darkModeStorage: DarkModeStorage) :
-    PreferenceMetadata, BooleanValuePreference, PreferenceBinding {
+class DarkModeBlackThemePreference(dataStore: DarkThemeModeStorage, val isUiOnly: Boolean) :
+    DarkModeSelectorPreference(dataStore) {
 
-    private val blackThemeStorage = DarkModeBlackThemeStorage(context)
+    override val key: String
+        get() = KEY
 
-    override val key: String = Settings.Secure.BERRY_BLACK_THEME
+    override val purpose: Int
+        get() = R.string.berry_black_theme_purpose
 
-    override val purpose: Int = R.string.berry_black_theme_purpose
+    override val title: Int
+        get() = R.string.berry_black_theme_title
 
-    override val title: Int = R.string.berry_black_theme_title
+    override val summary: Int
+        get() = R.string.berry_black_theme_summary
 
-    override val summary: Int = R.string.berry_black_theme_summary
-
-    override val supportsWrite = true
-
-    override fun storage(context: Context) = blackThemeStorage
-
-    override fun isEnabled(context: Context): Boolean {
-        return darkModeStorage.getBoolean(DarkModeMainSwitchPreference.KEY) ?: false
+    override fun tags(context: Context): Array<String> {
+        if (isUiOnly) {
+            return arrayOf(UI_ONLY_PREFERENCE)
+        }
+        return super.tags(context)
     }
 
-    override fun createWidget(context: Context) =
-        SwitchPreferenceCompat(context).apply { isPersistent = false }
+    override fun getIndexableTitle(context: Context): CharSequence? =
+        context.getText(R.string.berry_black_theme_title)
 
-    fun isAvailable(context: Context): Boolean {
+    override val sensitivityLevel: Int
+        get() = SensitivityLevel.NO_SENSITIVITY
+
+    override fun isAvailable(context: Context): Boolean {
+        if (!super.isAvailable(context)) return false
         return try {
             context.packageManager.getPackageInfo(
                 "org.lineageos.overlay.customization.blacktheme",
@@ -58,5 +61,9 @@ class DarkModeBlackThemePreference(context: Context, private val darkModeStorage
         } catch (e: Exception) {
             false
         }
+    }
+
+    companion object {
+        const val KEY = Settings.Secure.BERRY_BLACK_THEME
     }
 }
