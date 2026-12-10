@@ -31,33 +31,48 @@ class DarkThemeModeStorage(context: Context) :
 
     override fun contains(key: String) =
         key == StandardDarkModeSelectorPreference.KEY ||
-            key == ExpandedDarkModeSelectorPreference.KEY
+            key == ExpandedDarkModeSelectorPreference.KEY ||
+            key == DarkModeBlackThemePreference.KEY
 
     @Suppress("UNCHECKED_CAST")
     override fun <T : Any> getValue(key: String, valueType: Class<T>): T? {
-        val enabled = settingsStore.getBoolean(KEY) == true
+        val forceInvert = settingsStore.getBoolean(KEY) == true
+        val pureBlack = settingsStore.getBoolean(BLACK_THEME_KEY) == true
         return when (key) {
-            StandardDarkModeSelectorPreference.KEY -> (!enabled) as T?
-            ExpandedDarkModeSelectorPreference.KEY -> enabled as T?
+            StandardDarkModeSelectorPreference.KEY -> (!forceInvert && !pureBlack) as T?
+            ExpandedDarkModeSelectorPreference.KEY -> (forceInvert && !pureBlack) as T?
+            DarkModeBlackThemePreference.KEY -> pureBlack as T?
             else -> false as T?
         }
     }
 
     override fun <T : Any> setValue(key: String, valueType: Class<T>, value: T?) {
-        if (value !is Boolean) return
+        if (value != true) return
         when (key) {
-            StandardDarkModeSelectorPreference.KEY -> settingsStore.setBoolean(KEY, !value)
-            ExpandedDarkModeSelectorPreference.KEY -> settingsStore.setBoolean(KEY, value)
+            StandardDarkModeSelectorPreference.KEY -> {
+                settingsStore.setBoolean(KEY, false)
+                settingsStore.setBoolean(BLACK_THEME_KEY, false)
+            }
+            ExpandedDarkModeSelectorPreference.KEY -> {
+                settingsStore.setBoolean(KEY, true)
+                settingsStore.setBoolean(BLACK_THEME_KEY, false)
+            }
+            DarkModeBlackThemePreference.KEY -> {
+                settingsStore.setBoolean(KEY, false)
+                settingsStore.setBoolean(BLACK_THEME_KEY, true)
+            }
             else -> return
         }
     }
 
     override fun onFirstObserverAdded() {
         settingsStore.addObserver(KEY, this, HandlerExecutor.main)
+        settingsStore.addObserver(BLACK_THEME_KEY, this, HandlerExecutor.main)
     }
 
     override fun onLastObserverRemoved() {
         settingsStore.removeObserver(KEY, this)
+        settingsStore.removeObserver(BLACK_THEME_KEY, this)
     }
 
     override fun onKeyChanged(key: String, reason: Int) {
@@ -66,6 +81,7 @@ class DarkThemeModeStorage(context: Context) :
 
     companion object {
         const val KEY = Settings.Secure.ACCESSIBILITY_FORCE_INVERT_COLOR_ENABLED
+        const val BLACK_THEME_KEY = Settings.Secure.BERRY_BLACK_THEME
 
         fun getReadPermissions() = SettingsSecureStore.getReadPermissions()
 
