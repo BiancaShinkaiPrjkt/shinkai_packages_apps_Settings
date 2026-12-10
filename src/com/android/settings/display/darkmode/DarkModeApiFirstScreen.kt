@@ -97,6 +97,11 @@ class DarkModeApiFirstScreen :
                         Settings.Secure.ACCESSIBILITY_FORCE_INVERT_COLOR_ENABLED,
                         darkThemeMode,
                     )
+                    Settings.Secure.putInt(
+                        context.contentResolver,
+                        Settings.Secure.BERRY_BLACK_THEME,
+                        0,
+                    )
                 }
             }
         }
