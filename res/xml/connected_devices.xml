@@ -98,6 +98,7 @@
     <com.android.settingslib.widget.UntitledPreferenceCategory>
       <Preference
           android:fragment="com.android.settings.connecteddevice.AdvancedConnectedDeviceDashboardFragment"
+          android:icon="@drawable/ic_connection_preferences"
           android:key="connection_preferences"
           android:summary="@string/summary_placeholder"
           android:title="@string/connected_device_connections_title"

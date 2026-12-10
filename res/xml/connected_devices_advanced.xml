@@ -85,6 +85,7 @@
         settings:controller="com.android.settings.print.PrintSettingPreferenceController" />
 
     <com.android.settingslib.RestrictedSwitchPreference
+        android:icon="@drawable/ic_settings_wireless"
         android:key="uwb_settings"
         android:order="100"
         android:summary="@string/summary_placeholder"

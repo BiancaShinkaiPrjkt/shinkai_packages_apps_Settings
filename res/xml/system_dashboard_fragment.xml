@@ -28,6 +28,7 @@
         <!-- System updates -->
         <Preference
             android:key="additional_system_update_settings"
+            android:icon="@drawable/ic_system_update"
             android:title="@string/additional_system_update_settings_list_item_title"
             settings:controller="com.android.settings.system.AdditionalSystemUpdatePreferenceController">
             <intent android:action="android.intent.action.MAIN"
