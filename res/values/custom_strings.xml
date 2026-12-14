@@ -908,4 +908,13 @@
     <string name="isolation_policy_empty">No matching apps found</string>
     <string name="isolation_policy_loading">Loading installed apps…</string>
     <string name="isolation_policy_applied">Applied to %1$s</string>
+
+
+    <!-- Display > Launcher -->
+    <string name="display_launcher_title">Launcher</string>
+    <string name="display_launcher_summary">Home screen search bar and launcher options</string>
+    <string name="launcher_search_bar_title">Search bar</string>
+    <string name="launcher_search_bar_default">System default</string>
+    <string name="launcher_search_bar_google">Google</string>
+    <string name="launcher_search_bar_vanadium">Vanadium</string>
 </resources>

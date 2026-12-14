@@ -119,6 +119,7 @@ import com.android.settings.display.AutoBrightnessSettings;
 import com.android.settings.display.BlurSettingsFragment;
 import com.android.settings.display.ColorContrastFragment;
 import com.android.settings.shinkai.AdditionalSettings;
+import com.android.settings.display.LauncherSettings;
 import com.android.settings.display.NightDisplaySettings;
 import com.android.settings.display.QuickSettings;
 import com.android.settings.display.ScreenTimeoutSettings;
@@ -418,6 +419,7 @@ public class SettingsGateway {
         MainClear.class.getName(),
         MainClearConfirm.class.getName(),
         ResetDashboardFragment.class.getName(),
+        LauncherSettings.class.getName(),
         NightDisplaySettings.class.getName(),
         ManageDomainUrls.class.getName(),
         AutomaticStorageManagerSettings.class.getName(),

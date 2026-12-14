@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+     Copyright (C) 2026 Bianca Project
+     SPDX-License-Identifier: Apache-2.0
+-->
+<PreferenceScreen
+    xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:settings="http://schemas.android.com/apk/res-auto"
+    android:key="launcher_settings_screen"
+    android:title="@string/display_launcher_title">
+
+    <ListPreference
+        android:key="launcher_search_bar_provider"
+        android:title="@string/launcher_search_bar_title"
+        android:dialogTitle="@string/launcher_search_bar_title"
+        settings:controller="com.android.settings.display.LauncherSearchBarPreferenceController" />
+</PreferenceScreen>
