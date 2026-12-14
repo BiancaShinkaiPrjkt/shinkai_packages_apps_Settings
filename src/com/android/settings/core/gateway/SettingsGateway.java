@@ -252,6 +252,7 @@ import com.android.settings.wifi.savedaccesspoints2.SavedAccessPointsWifiSetting
 import com.android.settings.wifi.tether.WifiTetherSettings;
 
 import com.android.settings.livedisplay.LiveDisplaySettings;
+import com.android.settings.system.spoofing.TrickyStore;
 import ink.kscope.settings.wifi.tether.WifiTetherClientManager;
 
 public class SettingsGateway {
@@ -494,6 +495,7 @@ public class SettingsGateway {
         StatusBarSettings.class.getName(),
         LiveDisplaySettings.class.getName(),
         RefreshRateSettings.class.getName(),
+        TrickyStore.class.getName(),
         WifiTetherClientManager.class.getName(),
     };
 
