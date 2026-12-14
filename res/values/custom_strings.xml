@@ -861,4 +861,12 @@
     <string name="app_hide_tab_stats">Stats</string>
     <string name="app_hide_tab_templates">Templates</string>
     <string name="app_hide_title">Hide Applist (HMA-OSS)</string>
+
+    <!-- Display > Launcher -->
+    <string name="display_launcher_title">Launcher</string>
+    <string name="display_launcher_summary">Home screen search bar and launcher options</string>
+    <string name="launcher_search_bar_title">Search bar</string>
+    <string name="launcher_search_bar_default">System default</string>
+    <string name="launcher_search_bar_google">Google</string>
+    <string name="launcher_search_bar_vanadium">Vanadium</string>
 </resources>
