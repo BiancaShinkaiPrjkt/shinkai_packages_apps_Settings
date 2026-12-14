@@ -244,6 +244,7 @@ import com.android.settings.wifi.ConfigureWifiSettings;
 import com.android.settings.system.spoofing.HideAppListSettings;
 import com.android.settings.system.spoofing.IsolationPolicySettings;
 import com.android.settings.system.spoofing.PlayStoreDetachSettings;
+import com.android.settings.system.spoofing.TrickyStore;
 import com.android.settings.wifi.WifiAccelerationFragment;
 import com.android.settings.wifi.WifiAPITest;
 import com.android.settings.wifi.WifiInfo;
@@ -633,6 +634,7 @@ public class SettingsGateway {
             NightDisplaySettings.class.getName(),
             RefreshRateSettings.class.getName(),
             LauncherSettings.class.getName(),
+            TrickyStore.class.getName(),
             ManageDomainUrls.class.getName(),
             AutomaticStorageManagerSettings.class.getName(),
             StorageDashboardFragment.class.getName(),
