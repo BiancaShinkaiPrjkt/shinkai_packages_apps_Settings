@@ -94,6 +94,7 @@ public class LauncherSearchBarPreferenceController extends BasePreferenceControl
         listPref.setEntries(entries.toArray(new CharSequence[0]));
         listPref.setEntryValues(values.toArray(new CharSequence[0]));
         listPref.setValue(effective);
+        listPref.setOnPreferenceChangeListener(this);
         updateSummary(listPref, effective);
     }
 
@@ -107,6 +108,7 @@ public class LauncherSearchBarPreferenceController extends BasePreferenceControl
                 KEY_SELECTED_SEARCH_ENGINE,
                 TextUtils.isEmpty(value) ? null : value,
                 UserHandle.USER_CURRENT);
+        listPref.setValue(value);
         updateSummary(listPref, value);
         return true;
     }
