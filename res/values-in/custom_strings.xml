@@ -6,7 +6,7 @@
 <resources xmlns:xliff="urn:oasis:names:tc:xliff:document:1.2">
     <!-- Isolation Policy -->
     <string name="isolation_policy_title">Isolation Policy</string>
-    <string name="isolation_policy_summary">Dirty Sepolicy Bypass</string>
+    <string name="isolation_policy_summary">Blokir fork app zygote untuk mencegah probing SELinux</string>
     <string name="isolation_policy_enable_title">Aktifkan Isolation Policy</string>
     <string name="isolation_policy_enable_summary">Blokir fork app zygote untuk aplikasi terpilih guna mencegah deteksi SELinux</string>
     <string name="isolation_policy_count_summary">%1$d aplikasi diisolasi</string>
