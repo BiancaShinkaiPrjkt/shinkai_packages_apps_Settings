@@ -936,7 +936,7 @@
 
     <!-- Isolation Policy -->
     <string name="isolation_policy_title">Isolation Policy</string>
-    <string name="isolation_policy_summary">Dirty Sepolicy Bypass</string>
+    <string name="isolation_policy_summary">Block app zygote forks to prevent SELinux probing</string>
     <string name="isolation_policy_enable_title">Enable Isolation Policy</string>
     <string name="isolation_policy_enable_summary">Block app zygote forks for selected apps to prevent SELinux policy probing</string>
     <string name="isolation_policy_count_summary">%1$d app(s) isolated</string>
