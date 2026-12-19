@@ -16922,4 +16922,12 @@
     <string name="ras_store_description_text">This app store is registered with Android and can install and manage apps on your device. Any app reviews, downloads and updates are managed by the developer.</string>
     <!-- Learn more text shown on the footer link for registered app stores. [CHAR LIMIT=60] -->
     <string name="ras_store_learn_more_text">Learn more about registered app stores</string>
+    <!-- Now Playing settings strings -->
+    <string name="now_playing_title">Now Playing</string>
+    <string name="now_playing_main_switch_title">Identify songs playing nearby</string>
+    <string name="now_playing_lockscreen_button_title">Show identify button on lock screen</string>
+    <string name="now_playing_lockscreen_button_summary">Tap the search button on the lock screen to identify music playing nearby</string>
+    <string name="now_playing_auto_detect_title">Auto-identify on lock screen</string>
+    <string name="now_playing_auto_detect_summary">Automatically listen briefly when the lock screen wakes up</string>
+    <string name="keywords_now_playing">now playing, music, song, recognize, shazam, identify, spotify, apple music, youtube music</string>
 </resources>
