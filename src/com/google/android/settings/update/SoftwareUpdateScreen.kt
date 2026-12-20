@@ -44,10 +44,11 @@ class SoftwareUpdateScreen :
     override fun getAvailabilityStability(): PreconditionStability = PreconditionStability.UNSTABLE
 
     override fun getSummary(context: Context): CharSequence {
+        val deviceName = SoftwareUpdateUtils.getDeviceDisplayName()
         return if (SystemUpdatePreferenceController.isSystemUpdatable(context)) {
-            context.getString(R.string.software_update_can_be_updated_header)
+            context.getString(R.string.software_update_can_be_updated_header, deviceName)
         } else {
-            context.getString(R.string.software_update_up_to_date_header)
+            context.getString(R.string.software_update_up_to_date_header, deviceName)
         }
     }
 

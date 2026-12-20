@@ -17,10 +17,11 @@ class SoftwareUpdateController2(context: Context, key: String) :
     }
 
     override fun getSummary(): CharSequence {
+        val deviceName = SoftwareUpdateUtils.getDeviceDisplayName()
         return if (SystemUpdatePreferenceController.isSystemUpdatable(mContext)) {
-            mContext.getString(R.string.software_update_can_be_updated_header)
+            mContext.getString(R.string.software_update_can_be_updated_header, deviceName)
         } else {
-            mContext.getString(R.string.software_update_up_to_date_header)
+            mContext.getString(R.string.software_update_up_to_date_header, deviceName)
         }
     }
 }
