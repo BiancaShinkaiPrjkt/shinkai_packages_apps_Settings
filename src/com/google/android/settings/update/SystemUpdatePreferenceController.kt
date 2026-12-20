@@ -81,17 +81,21 @@ class SystemUpdatePreferenceController(context: Context, preferenceKey: String) 
             return
         }
 
-        var title = R.string.software_update_banner_up_to_date
+        var title: CharSequence =
+            preference.context.getString(
+                R.string.software_update_banner_up_to_date,
+                SoftwareUpdateUtils.getDeviceDisplayName(),
+            )
         var icon = R.drawable.software_update_banner_up_to_date
         var status = StatusBannerPreference.BannerStatus.LOW
 
         if (isSystemUpdatable(preference.context)) {
-            title = R.string.software_update_banner_update_available
+            title = preference.context.getString(R.string.software_update_banner_update_available)
             icon = R.drawable.software_update_banner_pending_update
             status = StatusBannerPreference.BannerStatus.MEDIUM
         }
 
-        preference.setTitle(title)
+        preference.title = title
         preference.setIcon(icon)
         (preference as StatusBannerPreference).iconLevel = status
     }
