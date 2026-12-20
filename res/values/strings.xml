@@ -15597,5 +15597,11 @@
     <string name="now_playing_lockscreen_button_summary">Tap the search button on the lock screen to identify music playing nearby</string>
     <string name="now_playing_auto_detect_title">Auto-identify on lock screen</string>
     <string name="now_playing_auto_detect_summary">Automatically listen briefly when the lock screen wakes up</string>
+    <string name="now_playing_identify_now_title">Identify song now</string>
+    <string name="now_playing_identify_now_summary">Listen for 5 seconds and identify music playing nearby</string>
+    <string name="now_playing_identify_now_toast">Listening for music\u2026</string>
+    <string name="now_playing_history_title">Now Playing history</string>
+    <string name="now_playing_history_empty">No songs identified yet</string>
+    <string name="now_playing_clear_history_title">Clear history</string>
     <string name="keywords_now_playing">now playing, music, song, recognize, shazam, identify, spotify, apple music, youtube music</string>
 </resources>
