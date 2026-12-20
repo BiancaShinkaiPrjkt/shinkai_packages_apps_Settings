@@ -16,19 +16,20 @@
 
 package com.android.settings.notification;
 
-import android.content.ContentResolver;
+import android.content.ActivityNotFoundException;
 import android.content.Context;
 import android.content.Intent;
 import android.provider.Settings;
-import android.text.TextUtils;
 
 import androidx.annotation.NonNull;
-import androidx.annotation.Nullable;
 import androidx.preference.Preference;
 
 import com.android.settings.R;
 import com.android.settings.core.BasePreferenceController;
 
+/**
+ * Opens the Pixel Now Playing app when the Now Playing entry in Sound & vibration is tapped.
+ */
 public class NowPlayingPreferenceController extends BasePreferenceController {
 
     private static final String PIXEL_NOW_PLAYING_PACKAGE =
@@ -40,35 +41,46 @@ public class NowPlayingPreferenceController extends BasePreferenceController {
 
     @Override
     public int getAvailabilityStatus() {
-        return getPixelNowPlayingLaunchIntent() != null ? AVAILABLE : UNSUPPORTED_ON_DEVICE;
+        return AVAILABLE;
+    }
+
+    @Override
+    public boolean handlePreferenceTreeClick(Preference preference) {
+        if (preference == null || !getPreferenceKey().equals(preference.getKey())) {
+            return super.handlePreferenceTreeClick(preference);
+        }
+        final Intent launchIntent =
+                mContext.getPackageManager()
+                        .getLaunchIntentForPackage(PIXEL_NOW_PLAYING_PACKAGE);
+        if (launchIntent != null) {
+            launchIntent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
+            try {
+                mContext.startActivity(launchIntent);
+                return true;
+            } catch (ActivityNotFoundException ignored) {
+                // Fall through to the app details screen below.
+            }
+        }
+        // App is not installed (or has no launcher): show its app info page instead.
+        final Intent details = new Intent(
+                Settings.ACTION_APPLICATION_DETAILS_SETTINGS,
+                android.net.Uri.fromParts("package", PIXEL_NOW_PLAYING_PACKAGE, null));
+        details.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
+        try {
+            mContext.startActivity(details);
+        } catch (ActivityNotFoundException ignored) {
+            return false;
+        }
+        return true;
     }
 
     @Override
     @NonNull
     public CharSequence getSummary() {
-        return mContext.getText(R.string.now_playing_main_switch_title);
-    }
-
-    @Override
-    public boolean handlePreferenceTreeClick(Preference preference) {
-        if (!TextUtils.equals(preference.getKey(), getPreferenceKey())) {
-            return super.handlePreferenceTreeClick(preference);
-        }
-        final Intent launchIntent = getPixelNowPlayingLaunchIntent();
-        if (launchIntent != null) {
-            final ContentResolver resolver = mContext.getContentResolver();
-            if (Settings.Secure.getInt(resolver, Settings.Secure.NOW_PLAYING_ENABLED, 0) == 0) {
-                Settings.Secure.putInt(resolver, Settings.Secure.NOW_PLAYING_ENABLED, 1);
-            }
-            launchIntent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
-            mContext.startActivity(launchIntent);
-            return true;
-        }
-        return false;
-    }
-
-    @Nullable
-    private Intent getPixelNowPlayingLaunchIntent() {
-        return mContext.getPackageManager().getLaunchIntentForPackage(PIXEL_NOW_PLAYING_PACKAGE);
+        final boolean enabled = Settings.Secure.getInt(
+                mContext.getContentResolver(),
+                Settings.Secure.NOW_PLAYING_ENABLED,
+                1) == 1;
+        return mContext.getText(enabled ? R.string.switch_on_text : R.string.switch_off_text);
     }
 }
