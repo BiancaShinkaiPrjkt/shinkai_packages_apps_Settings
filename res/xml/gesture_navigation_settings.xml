@@ -35,6 +35,17 @@
     </PreferenceCategory>
 
     <PreferenceCategory
+        android:key="ime_space_category"
+        android:persistent="false">
+
+        <SwitchPreferenceCompat
+            android:key="show_ime_button_space"
+            android:title="@string/show_ime_space_title"
+            android:summary="@string/show_ime_space_summary"
+            android:persistent="false" />
+    </PreferenceCategory>
+
+    <PreferenceCategory
         android:key="assistant_gesture_category"
         android:persistent="false"
         android:title="@string/assistant_gesture_category_title">
