@@ -481,7 +481,6 @@
     <string name="action_add_installed">Add installed</string>
     <string name="action_delete">Delete</string>
     <string name="action_import">Import</string>
-    <string name="add">Add</string>
     <string name="add_custom_spoof_profile_title">Add custom spoof profile</string>
     <string name="add_new_spoof_profile">Add new profile</string>
     <string name="app_spoofing_add_apps">Add apps and games</string>
@@ -501,7 +500,6 @@
     <string name="app_spoofing_remove_title">Remove app?</string>
     <string name="app_spoofing_select_spoof_model">Select spoof model</string>
     <string name="app_spoofing_spoof_model">Spoof model</string>
-    <string name="cancel">Cancel</string>
     <string name="custom_spoof_profile_brand">Brand</string>
     <string name="custom_spoof_profile_device">Device</string>
     <string name="custom_spoof_profile_fingerprint">Fingerprint (optional)</string>
@@ -509,7 +507,6 @@
     <string name="custom_spoof_profile_model">Model</string>
     <string name="custom_spoof_profile_name">Profile name</string>
     <string name="custom_spoof_profile_product">Product (optional)</string>
-    <string name="edit">Edit</string>
     <string name="hide_system_apps">Hide system apps</string>
     <string name="miscellaneous_app_downgrade_summary">Allow downgrading system apps. This may cause crashes and data loss.</string>
     <string name="miscellaneous_app_downgrade_title">Allow app downgrade</string>
@@ -596,8 +593,6 @@
     <string name="private_dns_mode_quad9_ecs" translatable="false">Quad9 with ECS DNS</string>
     <string name="private_dns_mode_quad9_unsecured" translatable="false">Quad9 Unsecured DNS</string>
     <string name="private_dns_mode_quad9_unsecured_ecs" translatable="false">Quad9 Unsecured with ECS DNS</string>
-    <string name="remove">Remove</string>
-    <string name="save">Save</string>
     <string name="show_system_apps">Show system apps</string>
     <string name="spoofing_app_specific_category">App-specific overrides</string>
     <string name="spoofing_applying_changes">Applying spoof changes\u2026</string>
