@@ -763,7 +763,7 @@ fun ExpressiveActionRow(
                 )
             }
             if (checked != null) {
-                val shapes = ToggleButtonDefaults.shapes()
+                val shapes = ToggleButtonDefaults.shapesFor(ButtonDefaults.MinHeight)
                 TonalToggleButton(
                     checked = checked,
                     onCheckedChange = { action.onClick() },
@@ -773,7 +773,7 @@ fun ExpressiveActionRow(
                         .insetFocusRing(if (checked) shapes.checkedShape else shapes.shape)
                         .heightIn(min = 48.dp),
                     shapes = shapes,
-                    colors = ToggleButtonDefaults.tonalToggleButtonColors(
+                    colors = ToggleButtonDefaults.filledTonalToggleButtonColors(
                         checkedContainerColor = MaterialTheme.colorScheme.primaryContainer,
                         checkedContentColor = MaterialTheme.colorScheme.onPrimaryContainer,
                     ),

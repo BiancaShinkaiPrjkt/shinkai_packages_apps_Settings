@@ -19,11 +19,12 @@ package com.android.settings.display.darkmode
 import android.content.Context
 import android.provider.Settings
 import com.android.settings.R
+import com.android.settingslib.metadata.PreferenceAvailabilityProvider
 import com.android.settingslib.metadata.SensitivityLevel
 import com.android.settingslib.metadata.UI_ONLY_PREFERENCE
 
 class DarkModeBlackThemePreference(dataStore: DarkThemeModeStorage, val isUiOnly: Boolean) :
-    DarkModeSelectorPreference(dataStore) {
+    DarkModeSelectorPreference(dataStore), PreferenceAvailabilityProvider {
 
     override val key: String
         get() = KEY
@@ -51,7 +52,6 @@ class DarkModeBlackThemePreference(dataStore: DarkThemeModeStorage, val isUiOnly
         get() = SensitivityLevel.NO_SENSITIVITY
 
     override fun isAvailable(context: Context): Boolean {
-        if (!super.isAvailable(context)) return false
         return try {
             context.packageManager.getPackageInfo(
                 "org.lineageos.overlay.customization.blacktheme",
