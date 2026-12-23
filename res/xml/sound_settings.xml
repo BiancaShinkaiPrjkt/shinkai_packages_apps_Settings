@@ -187,6 +187,13 @@
             android:defaultValue="true"
             android:order="-112"/>
 
+        <com.custom.settings.preferences.SystemSettingSwitchPreference
+            android:key="bt_wired_coplay_enabled"
+            android:title="@string/bt_wired_coplay_title"
+            android:summary="@string/bt_wired_coplay_summary"
+            android:defaultValue="false"
+            android:order="-111"/>
+
         <!-- Spatial audio -->
         <Preference
             android:key="spatial_audio_summary"

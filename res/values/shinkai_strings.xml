@@ -256,4 +256,8 @@
         <item>0</item>
         <item>1</item>
     </string-array>
+
+    <!-- Bluetooth and wired earphones co-play -->
+    <string name="bt_wired_coplay_title">Dual audio output</string>
+    <string name="bt_wired_coplay_summary">Play media on Bluetooth and wired or USB earphones at the same time</string>
 </resources>
