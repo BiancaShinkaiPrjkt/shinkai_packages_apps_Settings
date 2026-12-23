@@ -20,6 +20,7 @@ import android.content.Context
 import android.provider.Settings
 import com.android.settings.R
 import com.android.settingslib.metadata.PreferenceAvailabilityProvider
+import com.android.settingslib.metadata.preferencesapi.Stability
 import com.android.settingslib.metadata.SensitivityLevel
 import com.android.settingslib.metadata.UI_ONLY_PREFERENCE
 
@@ -50,6 +51,11 @@ class DarkModeBlackThemePreference(dataStore: DarkThemeModeStorage, val isUiOnly
 
     override val sensitivityLevel: Int
         get() = SensitivityLevel.NO_SENSITIVITY
+
+    override val availabilityDescription =
+        "The black theme overlay package must be installed."
+
+    override fun getAvailabilityStability() = Stability.STABLE_UNTIL_APK_UPDATE
 
     override fun isAvailable(context: Context): Boolean {
         return try {
