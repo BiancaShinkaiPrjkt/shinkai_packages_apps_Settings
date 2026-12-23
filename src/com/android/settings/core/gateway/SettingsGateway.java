@@ -186,6 +186,7 @@ import com.android.settings.notification.NotificationAccessSettings;
 import com.android.settings.notification.NotificationAssistantPicker;
 import com.android.settings.notification.PoliteNotificationsPreferenceFragment;
 import com.android.settings.notification.SoundSettings;
+import com.android.settings.sound.AudioSharingSettings;
 import com.android.settings.notification.StatusBarSettings;
 import com.android.settings.notification.SummarizationPreferenceFragment;
 import com.android.settings.notification.SystemHighlightPreferenceFragment;
@@ -382,6 +383,7 @@ public class SettingsGateway {
         TrustedCredentialsSettings.class.getName(),
         PhysicalKeyboardFragment.class.getName(),
         SoundSettings.class.getName(),
+        AudioSharingSettings.class.getName(),
         ConversationListSettings.class.getName(),
         BubbleNotificationSettings.class.getName(),
         ConfigureNotificationSettings.class.getName(),
