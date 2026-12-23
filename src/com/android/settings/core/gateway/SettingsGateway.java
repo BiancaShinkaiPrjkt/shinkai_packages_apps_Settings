@@ -535,7 +535,6 @@ public class SettingsGateway {
             ManageApplications.class.getName(),
             AppStorageSettings.class.getName(),
             FirmwareVersionSettings.class.getName(),
-            ManageAssist.class.getName(),
             ProcessStatsUi.class.getName(),
             NotificationStation.class.getName(),
             LocationSettings.class.getName(),
