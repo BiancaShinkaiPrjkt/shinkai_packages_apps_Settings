@@ -187,11 +187,11 @@
             android:defaultValue="true"
             android:order="-112"/>
 
-        <com.custom.settings.preferences.SystemSettingSwitchPreference
-            android:key="bt_wired_coplay_enabled"
-            android:title="@string/bt_wired_coplay_title"
-            android:summary="@string/bt_wired_coplay_summary"
-            android:defaultValue="false"
+        <Preference
+            android:key="audio_output_sharing"
+            android:title="@string/audio_sharing_page_title"
+            android:summary="@string/audio_sharing_page_summary"
+            android:fragment="com.android.settings.sound.AudioSharingSettings"
             android:order="-111"/>
 
         <!-- Spatial audio -->

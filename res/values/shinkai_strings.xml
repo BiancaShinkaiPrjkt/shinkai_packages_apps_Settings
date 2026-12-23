@@ -260,4 +260,16 @@
     <!-- Bluetooth and wired earphones co-play -->
     <string name="bt_wired_coplay_title">Dual audio output</string>
     <string name="bt_wired_coplay_summary">Play media on Bluetooth and wired or USB earphones at the same time</string>
+
+    <!-- Audio sharing (Dual A2DP) -->
+    <string name="audio_output_controls">Listening controls</string>
+    <string name="audio_sharing_page_title">Audio sharing</string>
+    <string name="audio_sharing_page_summary">Share media with multiple audio devices</string>
+    <string name="audio_output_dual_a2dp_title">Share Bluetooth audio</string>
+    <string name="audio_output_dual_a2dp_summary">Play media on two paired Bluetooth audio devices</string>
+    <string name="audio_output_dual_a2dp_need_two">Pair at least two Bluetooth devices that support A2DP before sharing.</string>
+    <string name="audio_output_dual_a2dp_start">Start sharing</string>
+    <string name="audio_output_dual_a2dp_select_two">Select exactly two Bluetooth devices.</string>
+    <string name="audio_output_dual_a2dp_stop">Stop sharing</string>
+    <string name="audio_output_dual_a2dp_request_sent">Bluetooth audio sharing request sent</string>
 </resources>
