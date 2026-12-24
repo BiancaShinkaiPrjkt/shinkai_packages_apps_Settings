@@ -100,6 +100,12 @@
             android:title="@string/pocket_mode_title"
             android:summary="@string/pocket_mode_summary"
             android:defaultValue="false" />
+
+        <com.android.settings.custom.preference.SecureSettingSwitchPreference
+            android:key="lockscreen_fingerprint_icon"
+            android:title="@string/lockscreen_fingerprint_icon_title"
+            android:summary="@string/lockscreen_fingerprint_icon_summary"
+            android:defaultValue="true" />
     </PreferenceCategory>
 
     <PreferenceCategory

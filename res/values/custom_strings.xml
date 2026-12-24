@@ -963,4 +963,8 @@
     <string name="location_privacy_indicator_summary">Show blue indicator in status bar when an app accesses your location</string>
     <string name="projection_privacy_indicator_title">Media projection privacy indicator</string>
     <string name="projection_privacy_indicator_summary">Show indicator in status bar during screen recording or casting</string>
+
+    <!-- Lock screen fingerprint icon -->
+    <string name="lockscreen_fingerprint_icon_title">Fingerprint icon on lock screen</string>
+    <string name="lockscreen_fingerprint_icon_summary">Show UDFPS-style fingerprint icon instead of lock icon when fingerprint is enrolled</string>
 </resources>
