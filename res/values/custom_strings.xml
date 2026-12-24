@@ -954,4 +954,13 @@
     <string name="launcher_search_bar_default">System default</string>
     <string name="launcher_search_bar_google">Google</string>
     <string name="launcher_search_bar_vanadium">Vanadium</string>
+
+    <!-- Privacy indicators -->
+    <string name="privacy_indicators_category_title">Status bar privacy indicators</string>
+    <string name="mic_camera_privacy_indicator_title">Mic &amp; camera privacy indicator</string>
+    <string name="mic_camera_privacy_indicator_summary">Show green indicator in status bar when an app uses the microphone or camera</string>
+    <string name="location_privacy_indicator_title">Location privacy indicator</string>
+    <string name="location_privacy_indicator_summary">Show blue indicator in status bar when an app accesses your location</string>
+    <string name="projection_privacy_indicator_title">Media projection privacy indicator</string>
+    <string name="projection_privacy_indicator_summary">Show indicator in status bar during screen recording or casting</string>
 </resources>
