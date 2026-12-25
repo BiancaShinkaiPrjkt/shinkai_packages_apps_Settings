@@ -1,0 +1,62 @@
+<?xml version="1.0" encoding="utf-8"?>
+<PreferenceScreen xmlns:android="http://schemas.android.com/apk/res/android"
+        xmlns:settings="http://schemas.android.com/apk/res-auto"
+        android:key="bianca_interface_settings_screen"
+        android:title="@string/bianca_interface_settings_title">
+
+    <PreferenceCategory
+        android:key="bianca_ui_category"
+        android:title="@string/bianca_ui_category_title">
+
+        <Preference
+            android:key="quick_settings"
+            android:title="@string/quick_settings_title"
+            android:summary="@string/quick_settings_summary"
+            android:fragment="com.android.settings.display.QuickSettings" />
+
+        <Preference
+            android:key="font_picker"
+            android:title="@string/font_picker_title"
+            android:summary="@string/font_picker_summary"
+            android:fragment="com.android.settings.display.fonts.FontPickerFragment" />
+
+        <Preference
+            android:key="display_launcher_settings"
+            android:title="@string/display_launcher_title"
+            android:summary="@string/display_launcher_summary"
+            android:fragment="com.android.settings.display.LauncherSettings"
+            settings:controller="com.android.settings.display.LauncherSettingsPreferenceController" />
+
+        <com.custom.settings.preferences.SecureSettingSwitchPreference
+            android:key="show_rotation_suggestions"
+            android:title="@string/floating_rotation_button_title"
+            android:summary="@string/floating_rotation_button_summary"
+            android:defaultValue="true" />
+
+    </PreferenceCategory>
+
+    <PreferenceCategory
+        android:key="bianca_lockscreen_category"
+        android:title="@string/lockscreen_settings_title">
+
+        <com.custom.settings.preferences.SecureSettingSwitchPreference
+            android:key="lockscreen_fingerprint_icon"
+            android:title="@string/lockscreen_fingerprint_icon_title"
+            android:summary="@string/lockscreen_fingerprint_icon_summary"
+            android:defaultValue="true" />
+
+        <com.custom.settings.preferences.SecureSettingSwitchPreference
+            android:key="secure_lockscreen_qs_disabled"
+            android:title="@string/secure_lockscreen_qs_disabled_title"
+            android:summary="@string/secure_lockscreen_qs_disabled_summary"
+            android:defaultValue="false" />
+
+        <com.custom.settings.preferences.SecureSettingSwitchPreference
+            android:key="pocket_mode_enabled"
+            android:title="@string/pocket_mode_title"
+            android:summary="@string/pocket_mode_summary"
+            android:defaultValue="false" />
+
+    </PreferenceCategory>
+
+</PreferenceScreen>

@@ -1003,4 +1003,16 @@
     <string name="font_error_storage">Failed to save font to system storage</string>
     <string name="font_error_unreadable">Could not read font file (max %1$d MB)</string>
     <string name="font_install_failed">Failed to install font (error %1$d)</string>
+
+    <!-- Additional settings categories -->
+    <string name="additional_settings_summary">Interface, privacy, spoofing and system tweaks</string>
+    <string name="bianca_interface_settings_title">Interface &amp; appearance</string>
+    <string name="bianca_interface_settings_summary">Quick settings, fonts, launcher and lock screen</string>
+    <string name="bianca_ui_category_title">Quick Settings &amp; UI</string>
+    <string name="bianca_privacy_settings_title">Privacy &amp; spoofing</string>
+    <string name="bianca_privacy_settings_summary">Spoofing and status bar privacy indicators</string>
+    <string name="bianca_system_tweaks_settings_title">System &amp; app tweaks</string>
+    <string name="bianca_system_tweaks_settings_summary">USB defaults, package bypass and SMS tweaks</string>
+    <string name="bianca_connectivity_category_title">Connectivity &amp; messaging</string>
+    <string name="bianca_packages_category_title">Package &amp; app bypass</string>
 </resources>

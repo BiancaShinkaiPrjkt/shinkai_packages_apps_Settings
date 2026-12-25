@@ -89,23 +89,6 @@
             android:summary="@string/lockscreen_double_line_clock_summary"
             settings:controller="com.android.settings.display.LockscreenClockPreferenceController" />
 
-        <com.android.settings.custom.preference.SecureSettingSwitchPreference
-            android:key="secure_lockscreen_qs_disabled"
-            android:title="@string/secure_lockscreen_qs_disabled_title"
-            android:summary="@string/secure_lockscreen_qs_disabled_summary"
-            android:defaultValue="false" />
-
-        <com.android.settings.custom.preference.SecureSettingSwitchPreference
-            android:key="pocket_mode_enabled"
-            android:title="@string/pocket_mode_title"
-            android:summary="@string/pocket_mode_summary"
-            android:defaultValue="false" />
-
-        <com.android.settings.custom.preference.SecureSettingSwitchPreference
-            android:key="lockscreen_fingerprint_icon"
-            android:title="@string/lockscreen_fingerprint_icon_title"
-            android:summary="@string/lockscreen_fingerprint_icon_summary"
-            android:defaultValue="true" />
     </PreferenceCategory>
 
     <PreferenceCategory

@@ -1,0 +1,49 @@
+<?xml version="1.0" encoding="utf-8"?>
+<PreferenceScreen xmlns:android="http://schemas.android.com/apk/res/android"
+        xmlns:settings="http://schemas.android.com/apk/res-auto"
+        android:key="bianca_system_tweaks_settings_screen"
+        android:title="@string/bianca_system_tweaks_settings_title">
+
+    <PreferenceCategory
+        android:key="bianca_connectivity_category"
+        android:title="@string/bianca_connectivity_category_title">
+
+        <Preference
+            android:key="default_usb_configuration"
+            android:title="@string/usb_default_config_title"
+            android:summary="@string/usb_default_config_summary"
+            android:fragment="com.android.settings.connecteddevice.usb.UsbDefaultFragment" />
+
+        <com.custom.settings.preferences.SystemSettingSwitchPreference
+            android:key="disable_flash_sms"
+            android:title="@string/disable_flash_sms_title"
+            android:summary="@string/disable_flash_sms_summary"
+            android:defaultValue="false" />
+
+    </PreferenceCategory>
+
+    <PreferenceCategory
+        android:key="bianca_packages_category"
+        android:title="@string/bianca_packages_category_title">
+
+        <com.custom.settings.preferences.GlobalSettingSwitchPreference
+            android:key="pm_downgrade_allowed"
+            android:title="@string/miscellaneous_app_downgrade_title"
+            android:summary="@string/miscellaneous_app_downgrade_summary"
+            android:defaultValue="false" />
+
+        <com.custom.settings.preferences.SystemPropertySwitchPreference
+            android:key="persist.sys.pm.signature_bypass"
+            android:title="@string/pm_signature_bypass_title"
+            android:summary="@string/pm_signature_bypass_summary"
+            android:defaultValue="false" />
+
+        <com.custom.settings.preferences.SystemPropertySwitchPreference
+            android:key="persist.sys.pairip.activity.block"
+            android:title="@string/miscellaneous_pairip_activity_block_title"
+            android:summary="@string/miscellaneous_pairip_activity_block_summary"
+            android:defaultValue="false" />
+
+    </PreferenceCategory>
+
+</PreferenceScreen>

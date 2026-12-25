@@ -115,17 +115,7 @@
             android:fragment="com.android.settings.gestures.SystemNavigationGestureSettings"
             settings:controller="com.android.settings.gestures.SystemNavigationPreferenceController"/>
 
-        <Preference
-            android:key="quick_settings"
-            android:title="@string/quick_settings_title"
-            android:summary="@string/quick_settings_summary"
-            android:fragment="com.android.settings.display.QuickSettings"/>
 
-        <Preference
-            android:key="font_picker"
-            android:title="@string/font_picker_title"
-            android:summary="@string/font_picker_summary"
-            android:fragment="com.android.settings.display.fonts.FontPickerFragment"/>
 
     </PreferenceCategory>
 
@@ -231,12 +221,6 @@
             android:fragment="com.android.settings.display.DisplayCutoutForceFullscreenSettings"
             settings:controller="com.android.settings.display.DisplayCutoutForceFullscreenPreferenceController" />
 
-        <Preference
-            android:key="display_launcher_settings"
-            android:title="@string/display_launcher_title"
-            android:summary="@string/display_launcher_summary"
-            android:fragment="com.android.settings.display.LauncherSettings"
-            settings:controller="com.android.settings.display.LauncherSettingsPreferenceController" />
 
         <Preference
             android:key="screensaver"

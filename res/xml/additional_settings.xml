@@ -4,71 +4,25 @@
         android:key="additional_settings"
         android:title="@string/additional_settings_title">
 
-    <!-- Default USB configuration -->
     <Preference
-        android:key="default_usb_configuration"
-        android:title="@string/usb_default_config_title"
-        android:summary="@string/usb_default_config_summary"
-        android:fragment="com.android.settings.connecteddevice.usb.UsbDefaultFragment" />
+        android:key="bianca_interface_settings"
+        android:title="@string/bianca_interface_settings_title"
+        android:summary="@string/bianca_interface_settings_summary"
+        android:icon="@drawable/ic_settings_display"
+        android:fragment="com.android.settings.shinkai.InterfaceSettings" />
 
-    <!-- Allow application downgrade -->
-    <com.custom.settings.preferences.GlobalSettingSwitchPreference
-        android:key="pm_downgrade_allowed"
-        android:title="@string/miscellaneous_app_downgrade_title"
-        android:summary="@string/miscellaneous_app_downgrade_summary"
-        android:defaultValue="false" />
+    <Preference
+        android:key="bianca_privacy_settings"
+        android:title="@string/bianca_privacy_settings_title"
+        android:summary="@string/bianca_privacy_settings_summary"
+        android:icon="@drawable/ic_settings_privacy"
+        android:fragment="com.android.settings.shinkai.PrivacySettings" />
 
-    <!-- Disable signature verification (CorePatch) -->
-    <com.custom.settings.preferences.SystemPropertySwitchPreference
-        android:key="persist.sys.pm.signature_bypass"
-        android:title="@string/pm_signature_bypass_title"
-        android:summary="@string/pm_signature_bypass_summary"
-        android:defaultValue="false" />
-
-    <!-- Block PairIP license check -->
-    <com.custom.settings.preferences.SystemPropertySwitchPreference
-        android:key="persist.sys.pairip.activity.block"
-        android:title="@string/miscellaneous_pairip_activity_block_title"
-        android:summary="@string/miscellaneous_pairip_activity_block_summary"
-        android:defaultValue="false" />
-
-    <!-- Floating rotation button -->
-    <com.custom.settings.preferences.SecureSettingSwitchPreference
-        android:key="show_rotation_suggestions"
-        android:title="@string/floating_rotation_button_title"
-        android:summary="@string/floating_rotation_button_summary"
-        android:defaultValue="true" />
-
-    <!-- Disable flash sms -->
-    <com.custom.settings.preferences.SystemSettingSwitchPreference
-        android:key="disable_flash_sms"
-        android:title="@string/disable_flash_sms_title"
-        android:summary="@string/disable_flash_sms_summary"
-        android:defaultValue="false"/>
-
-    <!-- Privacy indicators -->
-    <PreferenceCategory
-        android:key="privacy_indicators_category"
-        android:title="@string/privacy_indicators_category_title">
-
-        <com.custom.settings.preferences.SecureSettingSwitchPreference
-            android:key="enable_camera_privacy_indicator"
-            android:title="@string/mic_camera_privacy_indicator_title"
-            android:summary="@string/mic_camera_privacy_indicator_summary"
-            android:defaultValue="true" />
-
-        <com.custom.settings.preferences.SecureSettingSwitchPreference
-            android:key="enable_location_privacy_indicator"
-            android:title="@string/location_privacy_indicator_title"
-            android:summary="@string/location_privacy_indicator_summary"
-            android:defaultValue="true" />
-
-        <com.custom.settings.preferences.SecureSettingSwitchPreference
-            android:key="enable_projection_privacy_indicator"
-            android:title="@string/projection_privacy_indicator_title"
-            android:summary="@string/projection_privacy_indicator_summary"
-            android:defaultValue="true" />
-
-    </PreferenceCategory>
+    <Preference
+        android:key="bianca_system_tweaks_settings"
+        android:title="@string/bianca_system_tweaks_settings_title"
+        android:summary="@string/bianca_system_tweaks_settings_summary"
+        android:icon="@drawable/ic_additional_settings"
+        android:fragment="com.android.settings.shinkai.SystemTweaksSettings" />
 
 </PreferenceScreen>
