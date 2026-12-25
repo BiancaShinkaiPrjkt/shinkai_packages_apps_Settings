@@ -111,6 +111,7 @@ import com.android.settings.display.ColorContrastFragment;
 import com.android.settings.display.LauncherSettings;
 import com.android.settings.display.NightDisplaySettings;
 import com.android.settings.display.QuickSettings;
+import com.android.settings.display.fonts.FontPickerFragment;
 import com.android.settings.display.ScreenTimeoutSettings;
 import com.android.settings.display.RefreshRateSettings;
 import com.android.settings.display.SmartAutoRotatePreferenceFragment;
@@ -275,6 +276,7 @@ public class SettingsGateway {
             UserDictionarySettings.class.getName(),
             DisplaySettings.class.getName(),
             QuickSettings.class.getName(),
+            FontPickerFragment.class.getName(),
             MyDeviceInfoFragment.class.getName(),
             ModuleLicensesDashboard.class.getName(),
             ManageApplications.class.getName(),

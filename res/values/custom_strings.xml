@@ -967,4 +967,40 @@
     <!-- Lock screen fingerprint icon -->
     <string name="lockscreen_fingerprint_icon_title">Fingerprint icon on lock screen</string>
     <string name="lockscreen_fingerprint_icon_summary">Show UDFPS-style fingerprint icon instead of lock icon when fingerprint is enrolled</string>
+
+    <!-- Custom font picker -->
+    <string name="font_picker_title">Font style</string>
+    <string name="font_picker_summary">Choose Google Fonts or import a custom .ttf/.otf font</string>
+    <string name="font_default_label">System default</string>
+    <string name="font_preview_headline">The quick brown fox</string>
+    <string name="font_preview_body">Sphinx of black quartz, judge my vow. 0123456789</string>
+    <string name="font_sample_glyphs">AaBbCc 123</string>
+    <string name="font_import_file">Import .ttf / .otf</string>
+    <string name="font_import_dialog_title">Apply custom font</string>
+    <string name="font_reset_default">Reset</string>
+    <string name="font_apply">Apply</string>
+    <string name="font_search_hint">Search Google Fonts…</string>
+    <string name="font_retry">Retry</string>
+    <string name="font_empty_results">No matching fonts found</string>
+    <string name="font_catalog_load_error">Unable to load Google Fonts catalog. Check your internet connection.</string>
+    <string name="font_download_failed">Failed to download font</string>
+    <string name="font_reboot_title">Reboot to finish applying</string>
+    <string name="font_reboot_message">Font "%1$s" has been installed. Reboot now to apply it cleanly across all apps?</string>
+    <string name="font_reboot_now">Reboot now</string>
+    <string name="font_reboot_later">Later</string>
+    <string name="font_filter_all">All</string>
+    <string name="font_filter_saved">Saved</string>
+    <string name="font_filter_sans">Sans Serif</string>
+    <string name="font_filter_serif">Serif</string>
+    <string name="font_filter_display">Display</string>
+    <string name="font_filter_handwriting">Handwriting</string>
+    <string name="font_filter_mono">Monospace</string>
+    <string name="font_error_updater_disabled">System font updater is disabled</string>
+    <string name="font_error_invalid_file">Invalid font file (must be a valid .ttf/.otf up to %1$d MB)</string>
+    <string name="font_error_invalid_name">Font file is missing a valid PostScript name</string>
+    <string name="font_error_downgrading">Cannot downgrade font revision</string>
+    <string name="font_error_verification">Font verification failed</string>
+    <string name="font_error_storage">Failed to save font to system storage</string>
+    <string name="font_error_unreadable">Could not read font file (max %1$d MB)</string>
+    <string name="font_install_failed">Failed to install font (error %1$d)</string>
 </resources>

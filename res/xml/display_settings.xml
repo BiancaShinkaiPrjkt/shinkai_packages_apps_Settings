@@ -121,6 +121,12 @@
             android:summary="@string/quick_settings_summary"
             android:fragment="com.android.settings.display.QuickSettings"/>
 
+        <Preference
+            android:key="font_picker"
+            android:title="@string/font_picker_title"
+            android:summary="@string/font_picker_summary"
+            android:fragment="com.android.settings.display.fonts.FontPickerFragment"/>
+
     </PreferenceCategory>
 
     <PreferenceCategory
