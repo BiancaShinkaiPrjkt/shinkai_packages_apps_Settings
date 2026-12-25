@@ -114,7 +114,6 @@ import com.android.settings.display.QuickSettings;
 import com.android.settings.display.fonts.FontPickerFragment;
 import com.android.settings.shinkai.AdditionalSettings;
 import com.android.settings.shinkai.InterfaceSettings;
-import com.android.settings.shinkai.PrivacySettings;
 import com.android.settings.shinkai.SystemTweaksSettings;
 import com.android.settings.display.ScreenTimeoutSettings;
 import com.android.settings.display.RefreshRateSettings;
@@ -283,7 +282,7 @@ public class SettingsGateway {
             FontPickerFragment.class.getName(),
             AdditionalSettings.class.getName(),
             InterfaceSettings.class.getName(),
-            PrivacySettings.class.getName(),
+            com.android.settings.shinkai.PrivacySettings.class.getName(),
             SystemTweaksSettings.class.getName(),
             MyDeviceInfoFragment.class.getName(),
             ModuleLicensesDashboard.class.getName(),
