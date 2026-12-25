@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="utf-8"?>
+<PreferenceScreen xmlns:android="http://schemas.android.com/apk/res/android"
+        xmlns:settings="http://schemas.android.com/apk/res-auto"
+        android:key="bianca_interface_settings_screen"
+        android:title="@string/bianca_interface_settings_title">
+
+    <PreferenceCategory
+        android:key="bianca_lockscreen_category"
+        android:title="@string/lockscreen_settings_title">
+
+        <com.android.settings.custom.preference.SecureSettingSwitchPreference
+            android:key="lockscreen_fingerprint_icon"
+            android:title="@string/lockscreen_fingerprint_icon_title"
+            android:summary="@string/lockscreen_fingerprint_icon_summary"
+            android:defaultValue="true" />
+
+        <com.android.settings.custom.preference.SecureSettingSwitchPreference
+            android:key="secure_lockscreen_qs_disabled"
+            android:title="@string/secure_lockscreen_qs_disabled_title"
+            android:summary="@string/secure_lockscreen_qs_disabled_summary"
+            android:defaultValue="false" />
+
+        <com.android.settings.custom.preference.SecureSettingSwitchPreference
+            android:key="pocket_mode_enabled"
+            android:title="@string/pocket_mode_title"
+            android:summary="@string/pocket_mode_summary"
+            android:defaultValue="false" />
+
+    </PreferenceCategory>
+
+</PreferenceScreen>
