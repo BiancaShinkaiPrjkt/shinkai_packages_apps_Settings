@@ -29,6 +29,14 @@
             android:summary="@string/qs_single_tone_summary"
             android:persistent="false" />
 
+        <ListPreference
+            android:key="qs_tile_shape"
+            android:title="@string/qs_tile_shape_title"
+            android:entries="@array/qs_tile_shape_entries"
+            android:entryValues="@array/qs_tile_shape_values"
+            android:defaultValue="0"
+            android:persistent="false" />
+
     </PreferenceCategory>
 
     <PreferenceCategory
