@@ -48,6 +48,9 @@ public class ChargingControlPreferenceController extends BasePreferenceControlle
 
     @Override
     public int getAvailabilityStatus() {
+        if (!mContext.getResources().getBoolean(R.bool.config_show_charging_control)) {
+            return UNSUPPORTED_ON_DEVICE;
+        }
         String rService =  "lineagehealth";
         boolean negated = isNegated(rService);
         if (negated) {
