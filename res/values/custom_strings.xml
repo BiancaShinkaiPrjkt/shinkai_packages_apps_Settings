@@ -1015,4 +1015,7 @@
     <string name="bianca_system_tweaks_settings_summary">USB defaults, package bypass and SMS tweaks</string>
     <string name="bianca_connectivity_category_title">Connectivity &amp; messaging</string>
     <string name="bianca_packages_category_title">Package &amp; app bypass</string>
+    <!-- Always-on display when charging -->
+    <string name="doze_on_charge_title">Always on when charging</string>
+    <string name="doze_on_charge_summary">Show time and info on lock screen while charging</string>
 </resources>

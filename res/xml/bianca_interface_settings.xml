@@ -46,6 +46,12 @@
             android:defaultValue="true" />
 
         <com.custom.settings.preferences.SecureSettingSwitchPreference
+            android:key="doze_on_charge"
+            android:title="@string/doze_on_charge_title"
+            android:summary="@string/doze_on_charge_summary"
+            android:defaultValue="false" />
+
+        <com.custom.settings.preferences.SecureSettingSwitchPreference
             android:key="secure_lockscreen_qs_disabled"
             android:title="@string/secure_lockscreen_qs_disabled_title"
             android:summary="@string/secure_lockscreen_qs_disabled_summary"
