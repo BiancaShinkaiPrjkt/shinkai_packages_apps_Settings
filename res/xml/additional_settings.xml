@@ -15,7 +15,7 @@
         android:key="bianca_privacy_settings"
         android:title="@string/bianca_privacy_settings_title"
         android:summary="@string/bianca_privacy_settings_summary"
-        android:icon="@drawable/ic_settings_privacy"
+        android:icon="@drawable/ic_settings_security"
         android:fragment="com.android.settings.shinkai.PrivacySettings" />
 
     <Preference
