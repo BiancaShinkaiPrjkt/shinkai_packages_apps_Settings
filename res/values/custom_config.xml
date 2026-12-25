@@ -32,4 +32,6 @@
     <!-- HAL-owned face preview size, must match a supported camera size -->
     <integer name="face_preview_width">1080</integer>
     <integer name="face_preview_height">1080</integer>
+    <!-- Whether to show Lineage Charging control entry in Battery settings -->
+    <bool name="config_show_charging_control">true</bool>
 </resources>
