@@ -276,7 +276,23 @@
 
     <!-- Quick settings -->
     <string name="quick_settings_title">Quick settings</string>
-    <string name="quick_settings_summary">Media player, sliders and data usage</string>
+    <string name="quick_settings_summary">Tile shape, media player, sliders and data usage</string>
+    <string name="qs_appearance_category">Appearance</string>
+    <string name="qs_tile_shape_title">Tile shape</string>
+    <string-array name="qs_tile_shape_entries">
+        <item>Default</item>
+        <item>Pill</item>
+        <item>Rounded square</item>
+        <item>Square</item>
+        <item>Circle</item>
+    </string-array>
+    <string-array name="qs_tile_shape_values" translatable="false">
+        <item>0</item>
+        <item>1</item>
+        <item>2</item>
+        <item>3</item>
+        <item>4</item>
+    </string-array>
     <string name="qs_media_player_category">Media player</string>
     <string name="qs_compact_media_player_mode_title">Compact media player</string>
     <string name="qs_compact_media_player_mode_summary">Use a compact, artwork-tinted media card in the shade</string>

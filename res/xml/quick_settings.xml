@@ -20,6 +20,20 @@
     android:title="@string/quick_settings_title">
 
     <PreferenceCategory
+        android:key="qs_appearance_category"
+        android:title="@string/qs_appearance_category">
+
+        <ListPreference
+            android:key="qs_tile_shape"
+            android:title="@string/qs_tile_shape_title"
+            android:entries="@array/qs_tile_shape_entries"
+            android:entryValues="@array/qs_tile_shape_values"
+            android:defaultValue="0"
+            android:persistent="false" />
+
+    </PreferenceCategory>
+
+    <PreferenceCategory
         android:key="qs_media_player_category"
         android:title="@string/qs_media_player_category">
 

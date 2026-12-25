@@ -40,6 +40,7 @@ import com.android.settingslib.search.SearchIndexable;
 @SearchIndexable
 public class QuickSettings extends DashboardFragment {
     private static final String TAG = "QuickSettings";
+    private static final String KEY_TILE_SHAPE = "qs_tile_shape";
     private static final String KEY_COMPACT_MEDIA_PLAYER = "qs_compact_media_player_mode";
     private static final String KEY_MEDIA_PLAYER_POSITION = "qs_media_player_position";
     private static final String KEY_BRIGHTNESS_SLIDER_MODE = "qs_show_brightness_slider";
@@ -51,6 +52,7 @@ public class QuickSettings extends DashboardFragment {
     private static final String KEY_SHOW_DATA_USAGE = "qs_show_data_usage_tile";
     private static final String KEY_DATA_USAGE_CYCLE = "qs_data_usage_cycle";
 
+    private static final int DEFAULT_TILE_SHAPE = 0;
     private static final int DEFAULT_MEDIA_PLAYER_POSITION = 0;
     private static final int DEFAULT_BRIGHTNESS_SLIDER_MODE = 1;
     private static final int DEFAULT_VOLUME_SLIDER_MODE = 0;
@@ -79,6 +81,7 @@ public class QuickSettings extends DashboardFragment {
     @Override
     public void onCreatePreferences(Bundle savedInstanceState, String rootKey) {
         super.onCreatePreferences(savedInstanceState, rootKey);
+        bindList(KEY_TILE_SHAPE);
         bindSwitch(KEY_COMPACT_MEDIA_PLAYER);
         bindList(KEY_MEDIA_PLAYER_POSITION);
         bindList(KEY_BRIGHTNESS_SLIDER_MODE);
@@ -136,6 +139,7 @@ public class QuickSettings extends DashboardFragment {
     @Override
     public void onResume() {
         super.onResume();
+        bindListValue(KEY_TILE_SHAPE, DEFAULT_TILE_SHAPE);
         bindChecked(KEY_COMPACT_MEDIA_PLAYER, 0);
         bindListValue(KEY_MEDIA_PLAYER_POSITION, DEFAULT_MEDIA_PLAYER_POSITION);
         int brightnessMode = bindListValue(
