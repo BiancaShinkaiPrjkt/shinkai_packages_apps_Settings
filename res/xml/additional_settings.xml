@@ -8,7 +8,7 @@
         android:key="bianca_interface_settings"
         android:title="@string/bianca_interface_settings_title"
         android:summary="@string/bianca_interface_settings_summary"
-        android:icon="@drawable/ic_settings_display"
+        android:icon="@drawable/ic_bianca_interface"
         android:fragment="com.android.settings.shinkai.InterfaceSettings" />
 
     <Preference
