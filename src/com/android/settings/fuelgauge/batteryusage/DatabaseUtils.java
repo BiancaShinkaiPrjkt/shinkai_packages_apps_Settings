@@ -818,7 +818,7 @@ public final class DatabaseUtils {
                 context, writer, "DismissedPowerAnomalyKeys", KEY_DISMISSED_POWER_ANOMALY_KEYS);
     }
 
-    static SharedPreferences getSharedPreferences(Context context) {
+    public static SharedPreferences getSharedPreferences(Context context) {
         return context.getApplicationContext()
                 .getSharedPreferences(SHARED_PREFS_FILE, Context.MODE_PRIVATE);
     }
