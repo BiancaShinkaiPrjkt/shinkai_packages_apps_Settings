@@ -257,6 +257,14 @@
         <item>1</item>
     </string-array>
 
+    <!-- Manual battery usage reset -->
+    <string name="reset_battery_stats_title">Reset battery usage</string>
+    <string name="reset_battery_stats_summary">Clear battery usage history and restart stats from zero</string>
+    <string name="reset_battery_stats_dialog_title">Reset battery usage?</string>
+    <string name="reset_battery_stats_dialog_message">This clears the weekly battery usage graph and system battery stats so tracking starts fresh from zero.</string>
+    <string name="reset_battery_stats_dialog_confirm">Reset</string>
+    <string name="reset_battery_stats_done">Battery usage stats reset</string>
+
     <!-- Bluetooth and wired earphones co-play -->
     <string name="bt_wired_coplay_title">Dual audio output</string>
     <string name="bt_wired_coplay_summary">Play media on Bluetooth and wired or USB earphones at the same time</string>

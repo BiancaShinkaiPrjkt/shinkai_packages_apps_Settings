@@ -96,6 +96,11 @@
             android:defaultValue="0"
             settings:useSimpleSummaryProvider="true"
             settings:controller="com.android.settings.fuelgauge.BatteryStatsResetModePreferenceController" />
+        <Preference
+            android:key="reset_battery_stats"
+            android:title="@string/reset_battery_stats_title"
+            android:summary="@string/reset_battery_stats_summary"
+            settings:controller="com.android.settings.fuelgauge.ResetBatteryStatsPreferenceController" />
     </com.android.settingslib.widget.UntitledPreferenceCategory>
 
     <Preference
