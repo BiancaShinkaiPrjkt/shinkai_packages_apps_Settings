@@ -56,6 +56,7 @@ class SimpleBuildNumberPreference :
 
     override fun getSummary(context: Context): CharSequence? {
         val isRtl = context.resources.configuration.layoutDirection == LAYOUT_DIRECTION_RTL
+        return BidiFormatter.getInstance(isRtl).unicodeWrap(Build.DISPLAY)
     }
 
     override fun bind(preference: Preference, metadata: PreferenceMetadata) {
