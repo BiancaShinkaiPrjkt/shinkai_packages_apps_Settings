@@ -18,9 +18,13 @@ package com.android.settings.network;
 import android.app.settings.SettingsEnums;
 import android.content.Context;
 import android.content.Intent;
+import android.os.Bundle;
+import android.provider.Settings;
+import android.view.View;
 
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
+import androidx.preference.Preference;
 
 import com.android.settings.R;
 import com.android.settings.SettingsDumpService;
@@ -39,6 +43,10 @@ public class NetworkDashboardFragment extends DashboardFragment implements
         OnActivityResultListener {
 
     private static final String TAG = "NetworkDashboardFrag";
+    private static final String KEY_PRIVATE_DNS_SETTINGS = "private_dns_settings";
+    private static final String KEY_PRIVATE_DNS_DIALOG_OPENED = "private_dns_dialog_opened";
+
+    private boolean mPrivateDnsDialogOpened;
 
     @Override
     public int getMetricsCategory() {
@@ -63,6 +71,36 @@ public class NetworkDashboardFragment extends DashboardFragment implements
             use(AirplaneModePreferenceController.class).setFragment(this);
         }
         use(NetworkProviderCallsSmsController.class).init(this);
+    }
+
+    @Override
+    public void onCreate(Bundle icicle) {
+        super.onCreate(icicle);
+        if (icicle != null) {
+            mPrivateDnsDialogOpened = icicle.getBoolean(KEY_PRIVATE_DNS_DIALOG_OPENED, false);
+        }
+    }
+
+    @Override
+    public void onSaveInstanceState(@NonNull Bundle outState) {
+        super.onSaveInstanceState(outState);
+        outState.putBoolean(KEY_PRIVATE_DNS_DIALOG_OPENED, mPrivateDnsDialogOpened);
+    }
+
+    @Override
+    public void onViewCreated(@NonNull View view, @Nullable Bundle savedInstanceState) {
+        super.onViewCreated(view, savedInstanceState);
+        if (!mPrivateDnsDialogOpened && getActivity() != null
+                && Settings.ACTION_PRIVATE_DNS_SETTING.equals(getActivity().getIntent().getAction())) {
+            mPrivateDnsDialogOpened = true;
+            view.post(() -> {
+                if (!isAdded() || getPreferenceScreen() == null) return;
+                final Preference pref = getPreferenceScreen().findPreference(KEY_PRIVATE_DNS_SETTINGS);
+                if (pref != null && pref.isVisible() && pref.isEnabled()) {
+                    pref.performClick();
+                }
+            });
+        }
     }
 
     @Override
