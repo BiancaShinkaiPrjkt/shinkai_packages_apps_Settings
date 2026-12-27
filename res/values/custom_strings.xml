@@ -358,6 +358,8 @@
     <string name="status_bar_icon_airplane_title">Airplane mode</string>
     <string name="status_bar_icon_vpn_title">VPN</string>
     <string name="status_bar_icon_alarm_clock_title">Alarm</string>
+    <string name="status_bar_icon_data_disabled_title">Data disabled icon</string>
+    <string name="status_bar_icon_fourg_title">4G icon</string>
 
     <!-- Notch: Full screen apps -->
     <string name="display_cutout_force_fullscreen_title">Full screen apps</string>
