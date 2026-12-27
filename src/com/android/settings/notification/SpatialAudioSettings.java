@@ -17,7 +17,10 @@
 package com.android.settings.notification;
 
 import android.app.settings.SettingsEnums;
+import android.content.Context;
 import android.content.Intent;
+import android.media.AudioManager;
+import android.media.Spatializer;
 import android.os.Bundle;
 import android.provider.Settings;
 
@@ -67,6 +70,14 @@ public class SpatialAudioSettings extends DashboardFragment {
     }
 
     public static final BaseSearchIndexProvider SEARCH_INDEX_DATA_PROVIDER =
-            new BaseSearchIndexProvider(R.xml.spatial_audio_settings);
+            new BaseSearchIndexProvider(R.xml.spatial_audio_settings) {
+                @Override
+                protected boolean isPageSearchEnabled(Context context) {
+                    AudioManager audioManager = context.getSystemService(AudioManager.class);
+                    return audioManager != null
+                            && audioManager.getSpatializer().getImmersiveAudioLevel()
+                                    != Spatializer.SPATIALIZER_IMMERSIVE_LEVEL_NONE;
+                }
+            };
 }
 // LINT.ThenChange(SpatialAudioApiScreen.kt)
