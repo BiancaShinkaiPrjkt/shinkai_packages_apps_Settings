@@ -21,8 +21,8 @@
     <string name="game_space_summary">Enhance your gaming experience</string>
 
     <!-- Shinkai -->
-    <string name="shinkai_version">Shinkai version</string>
-    <string name="shinkai_version_purpose">Shows the installed Shinkai build version</string>
+    <string name="shinkai_version">Bianca version</string>
+    <string name="shinkai_version_purpose">Shows the installed Bianca build version</string>
 
     <!-- Firmware Information (About phone) -->
     <string name="firmware_information">Firmware Information</string>
@@ -176,7 +176,7 @@
     <string name="blur_preview_content_desc">Wallpaper blur preview</string>
     <string name="blur_preview_tile_wifi">Wi-Fi</string>
     <string name="blur_preview_tile_bluetooth">Bluetooth</string>
-    <string name="blur_preview_notif_title">Shinkai Project</string>
+    <string name="blur_preview_notif_title">Bianca Project</string>
     <string name="blur_preview_notif_summary">Adjust the slider to preview blur intensity</string>
     <string name="blur_intensity_title">Intensity</string>
     <string name="blur_intensity_slider_title">Blur intensity</string>
