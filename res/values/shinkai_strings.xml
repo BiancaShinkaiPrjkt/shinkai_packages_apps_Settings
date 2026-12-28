@@ -20,14 +20,22 @@
     <string name="game_space_title">Game Space</string>
     <string name="game_space_summary">Enhance your gaming experience</string>
 
-    <!-- Shinkai Maintainer -->
-    <string name="shinkai_maintainer">Maintainer</string>
-    <string name="shinkai_maintainer_purpose">Shows the device maintainer for this Shinkai build</string>
-
     <!-- Shinkai -->
     <string name="shinkai_version">Shinkai version</string>
     <string name="shinkai_version_purpose">Shows the installed Shinkai build version</string>
-    <string name="shinkai_logo_purpose">Displays the Shinkai project logo</string>
+
+    <!-- Firmware Information (About phone) -->
+    <string name="firmware_information">Firmware Information</string>
+    <string name="firmware_general_category_title">General firmware</string>
+    <string name="firmware_more_info_category_title">More info</string>
+    <string name="firmware_device_title">Maintainer</string>
+    <string name="firmware_full_overview_title">Full overview</string>
+    <string name="firmware_header_edit">Edit</string>
+    <string name="firmware_header_latest_version">Latest version</string>
+    <string name="firmware_header_edit_dialog_title">Edit device name</string>
+    <string name="firmware_header_edit_hint">Device name</string>
+    <string name="firmware_header_save">Save</string>
+    <string name="config_shinkai_maintainer_url" translatable="false"></string>
 
     <!-- Force LTE_CA -->
     <string name="force_lte_ca_title">LTE carrier aggregation</string>

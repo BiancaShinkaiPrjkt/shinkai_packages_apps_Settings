@@ -16,12 +16,11 @@
   -->
 <vector xmlns:android="http://schemas.android.com/apk/res/android"
     android:width="24dp"
-    android:height="44dp"
-    android:viewportWidth="367"
-    android:viewportHeight="681">
+    android:height="36dp"
+    android:viewportWidth="136"
+    android:viewportHeight="205">
     <path
         android:fillColor="@color/shinkai_logo_accent"
-        android:pathData="M85.4,331.6 L237.6,68.7 A45.9,45.9 0 0,0 158.2,22.7 L6,285.6 A45.9,45.9 0 0,0 85.4,331.6 Z
-                           M169.2,270.4 L103,384.6 A45.9,45.9 0 0,0 182.5,430.6 L248.6,316.4 A45.9,45.9 0 0,0 169.2,270.4 Z
-                           M208.1,657.7 L360.3,394.8 A45.9,45.9 0 0,0 280.8,348.8 L128.6,611.7 A45.9,45.9 0 0,0 208.1,657.7 Z"/>
+        android:pathData="M134,28 L104,58 C94,51 77,51 69,62 C62,73 54,98 49,120 C48,125 44,127 38,125 C14,117 0,96 0,70 C0,31 31,0 70,0 C96,0 118,11 134,28 Z
+                          M2,177 L32,147 C42,154 59,154 67,143 C74,132 82,107 87,85 C88,80 92,78 98,80 C122,88 136,109 136,135 C136,174 105,205 66,205 C40,205 18,194 2,177 Z"/>
 </vector>

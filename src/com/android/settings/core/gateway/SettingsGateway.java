@@ -110,6 +110,7 @@ import com.android.settings.development.DevelopmentSettingsDashboardFragment;
 import com.android.settings.deviceinfo.PrivateVolumeForget;
 import com.android.settings.deviceinfo.PublicVolumeSettings;
 import com.android.settings.deviceinfo.StorageDashboardFragment;
+import com.android.settings.deviceinfo.aboutphone.FullOverviewFragment;
 import com.android.settings.deviceinfo.aboutphone.MyDeviceInfoFragment;
 import com.android.settings.deviceinfo.batteryinfo.BatteryInfoFragment;
 import com.android.settings.deviceinfo.firmwareversion.FirmwareVersionSettings;
@@ -299,6 +300,7 @@ public class SettingsGateway {
         DisplaySettings.class.getName(),
         QuickSettings.class.getName(),
         MyDeviceInfoFragment.class.getName(),
+        FullOverviewFragment.class.getName(),
         ModuleLicensesDashboard.class.getName(),
         ManageApplications.class.getName(),
         AppStorageSettings.class.getName(),

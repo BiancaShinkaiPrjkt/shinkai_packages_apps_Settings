@@ -161,7 +161,7 @@
             android:icon="@drawable/ic_homepage_about_desktop"
             android:key="top_level_about_device"
             android:order="-10"
-            android:title="@string/about_settings"
+            android:title="@string/firmware_information"
             android:summary="@string/summary_placeholder"
             settings:highlightableMenuKey="@string/menu_key_about_device"
             settings:controller="com.android.settings.deviceinfo.aboutphone.TopLevelAboutDevicePreferenceController"/>
