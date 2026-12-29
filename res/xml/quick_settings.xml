@@ -20,6 +20,18 @@
     android:title="@string/quick_settings_title">
 
     <PreferenceCategory
+        android:key="qs_appearance_category"
+        android:title="@string/qs_appearance_category">
+
+        <SwitchPreferenceCompat
+            android:key="qs_single_tone"
+            android:title="@string/qs_single_tone_title"
+            android:summary="@string/qs_single_tone_summary"
+            android:persistent="false" />
+
+    </PreferenceCategory>
+
+    <PreferenceCategory
         android:key="qs_media_player_category"
         android:title="@string/qs_media_player_category">
 
