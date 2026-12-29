@@ -173,4 +173,8 @@
         <item>1</item>
         <item>2</item>
     </string-array>
+
+    <!-- Sandbox -->
+    <string name="sandbox_title">Sandbox</string>
+    <string name="sandbox_summary">Manage isolated and protected apps</string>
 </resources>
