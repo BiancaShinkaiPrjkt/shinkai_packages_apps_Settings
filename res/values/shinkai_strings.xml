@@ -177,4 +177,8 @@
     <!-- Sandbox -->
     <string name="sandbox_title">Sandbox</string>
     <string name="sandbox_summary">Manage isolated and protected apps</string>
+
+    <!-- Expanded blur -->
+    <string name="blur_on_more_surfaces_title">Expanded blur</string>
+    <string name="blur_on_more_surfaces_summary">Apply blur to volume panel, power menu, and bottom sheets</string>
 </resources>
