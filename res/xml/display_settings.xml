@@ -121,11 +121,11 @@
             android:summary="@string/quick_settings_summary"
             android:fragment="com.android.settings.display.QuickSettings"/>
 
-        <com.android.settings.custom.preference.SystemSettingSwitchPreference
-            android:key="blur_on_more_surfaces"
-            android:title="@string/blur_on_more_surfaces_title"
-            android:summary="@string/blur_on_more_surfaces_summary"
-            android:defaultValue="true" />
+        <Preference
+            android:key="blur_settings"
+            android:title="@string/blur_settings_title"
+            android:summary="@string/blur_settings_summary"
+            android:fragment="com.android.settings.display.BlurSettingsFragment"/>
 
     </PreferenceCategory>
 
