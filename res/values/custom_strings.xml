@@ -420,4 +420,12 @@
     <string name="network_options_title">Options</string>
     <string name="network_traffic_autohide_title">Hide when inactive</string>
     <string name="network_traffic_autohide_summary">Hide when both upload and download speeds are below 1 KB/s</string>
+
+    <!-- Shared Expressive UI -->
+    <string name="action_deselect_unnecessary">Deselect unnecessary</string>
+    <string name="action_reset">Reset</string>
+    <string name="action_search_apps">Search apps</string>
+    <string name="action_select_all">Select all</string>
+    <string name="common_clear_search">Clear search</string>
+    <string name="common_system_badge">SYS</string>
 </resources>
