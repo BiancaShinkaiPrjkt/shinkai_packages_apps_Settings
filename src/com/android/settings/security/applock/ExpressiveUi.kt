@@ -91,7 +91,7 @@ import androidx.compose.material3.TextField
 import androidx.compose.material3.TextFieldColors
 import androidx.compose.material3.TextFieldDefaults
 import androidx.compose.material3.TextButton
-import androidx.compose.material3.TonalToggleButton
+import androidx.compose.material3.FilledTonalToggleButton
 import androidx.compose.material3.ToggleButtonDefaults
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
@@ -763,8 +763,8 @@ fun ExpressiveActionRow(
                 )
             }
             if (checked != null) {
-                val shapes = ToggleButtonDefaults.shapes()
-                TonalToggleButton(
+                val shapes = ToggleButtonDefaults.shapesFor(ButtonDefaults.MinHeight)
+                FilledTonalToggleButton(
                     checked = checked,
                     onCheckedChange = { action.onClick() },
                     enabled = action.enabled,
@@ -773,7 +773,7 @@ fun ExpressiveActionRow(
                         .insetFocusRing(if (checked) shapes.checkedShape else shapes.shape)
                         .heightIn(min = 48.dp),
                     shapes = shapes,
-                    colors = ToggleButtonDefaults.tonalToggleButtonColors(
+                    colors = ToggleButtonDefaults.filledTonalToggleButtonColors(
                         checkedContainerColor = MaterialTheme.colorScheme.primaryContainer,
                         checkedContentColor = MaterialTheme.colorScheme.onPrimaryContainer,
                     ),
