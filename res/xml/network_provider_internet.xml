@@ -106,6 +106,14 @@
         android:negativeButtonText="@android:string/cancel" />
 
     <Preference
+        android:key="bianca_ethernet_settings"
+        android:title="@string/bianca_eth_title"
+        android:summary="@string/bianca_eth_summary"
+        android:icon="@drawable/ic_ethernet"
+        android:order="22"
+        android:fragment="com.android.settings.network.ethernet.BiancaEthernetFragment" />
+
+    <Preference
         android:key="network_traffic_settings"
         android:icon="@drawable/ic_settings_network_traffic"
         android:title="@string/network_traffic_title"

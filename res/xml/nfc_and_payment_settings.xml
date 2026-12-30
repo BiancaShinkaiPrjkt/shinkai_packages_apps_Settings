@@ -48,4 +48,11 @@
             settings:controller="com.android.settings.nfc.SecureNfcPreferenceController"
             android:summary="@string/nfc_secure_toggle_summary"/>
     </PreferenceCategory>
+
+    <Preference
+        android:key="bianca_nfc_card_settings"
+        android:title="@string/nfccard_title"
+        android:summary="@string/nfccard_summary"
+        android:icon="@drawable/ic_nfc_card"
+        android:fragment="com.android.settings.nfc.card.NfcCardFragment" />
 </PreferenceScreen>

@@ -261,6 +261,9 @@ import com.android.settings.wifi.tether.WifiTetherSettings;
 import com.android.settings.livedisplay.LiveDisplaySettings;
 import com.android.settings.shinkai.AdditionalSettings;
 import com.android.settings.shinkai.InterfaceSettings;
+import com.android.settings.location.mock.MockLocationFragment;
+import com.android.settings.network.ethernet.BiancaEthernetFragment;
+import com.android.settings.nfc.card.NfcCardFragment;
 import com.android.settings.shinkai.SystemTweaksSettings;
 import com.android.settings.system.spoofing.HideAppListSettings;
 import com.android.settings.system.spoofing.IsolationPolicySettings;
@@ -518,6 +521,9 @@ public class SettingsGateway {
         InterfaceSettings.class.getName(),
         com.android.settings.shinkai.PrivacySettings.class.getName(),
         SystemTweaksSettings.class.getName(),
+        BiancaEthernetFragment.class.getName(),
+        NfcCardFragment.class.getName(),
+        MockLocationFragment.class.getName(),
         RefreshRateSettings.class.getName(),
         TrickyStore.class.getName(),
         HideAppListSettings.class.getName(),
