@@ -32,6 +32,10 @@
     <string name="firmware_full_overview_title">Full overview</string>
     <string name="firmware_header_edit">Edit</string>
     <string name="firmware_header_latest_version">Latest version</string>
+    <string name="bianca_header_brand_primary" translatable="false">Bianca</string>
+    <string name="bianca_header_brand_secondary" translatable="false">Project</string>
+    <string name="bianca_header_katakana" translatable="false">ネコシロ</string>
+    <string name="bianca_header_version_pill" translatable="false">altera version.</string>
     <string name="firmware_header_edit_dialog_title">Edit device name</string>
     <string name="firmware_header_edit_hint">Device name</string>
     <string name="firmware_header_save">Save</string>

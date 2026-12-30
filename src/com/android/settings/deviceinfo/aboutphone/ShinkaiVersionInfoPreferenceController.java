@@ -35,7 +35,7 @@ public class ShinkaiVersionInfoPreferenceController extends BasePreferenceContro
     private static final String PROP_SHINKAI_VERSION = "shinkai.version";
     private static final String PROP_RO_SHINKAI_VERSION = "ro.shinkai.version";
     private static final Uri SHINKAI_GITHUB_URI =
-            Uri.parse("https://www.github.com/shinkaiproject");
+            Uri.parse("https://github.com/BiancaShinkaiPrjkt");
 
     public ShinkaiVersionInfoPreferenceController(Context context, String preferenceKey) {
         super(context, preferenceKey);
@@ -66,7 +66,7 @@ public class ShinkaiVersionInfoPreferenceController extends BasePreferenceContro
         try {
             mContext.startActivity(intent);
         } catch (ActivityNotFoundException e) {
-            Log.w(TAG, "Unable to open Shinkai project URL", e);
+            Log.w(TAG, "Unable to open Bianca project URL", e);
         }
         return true;
     }

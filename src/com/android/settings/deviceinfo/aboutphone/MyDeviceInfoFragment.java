@@ -25,7 +25,11 @@ import android.content.Context;
 import android.content.Intent;
 import android.content.SharedPreferences;
 import android.content.pm.PackageManager;
+import android.graphics.Bitmap;
+import android.graphics.BitmapFactory;
+import android.graphics.Color;
 import android.graphics.RenderEffect;
+import androidx.core.graphics.ColorUtils;
 import android.graphics.Shader;
 import android.graphics.drawable.Drawable;
 import android.os.Build;
@@ -133,8 +137,17 @@ public class MyDeviceInfoFragment extends DashboardFragment {
                 R.id.firmware_header_wallpaper);
         final TextView deviceNameView = headerPreference.findViewById(
                 R.id.firmware_header_device_name);
+        final ImageView mascotView = headerPreference.findViewById(
+                R.id.bianca_header_mascot);
         final View latestVersionButton = headerPreference.findViewById(
                 R.id.firmware_header_latest_btn);
+
+        if (mascotView != null) {
+            final Bitmap tintedMascot = buildTintedMascotBitmap(context);
+            if (tintedMascot != null) {
+                mascotView.setImageBitmap(tintedMascot);
+            }
+        }
 
         if (wallpaperView != null) {
             final Drawable wallpaperDrawable = loadDeviceWallpaper(context);
@@ -189,6 +202,69 @@ public class MyDeviceInfoFragment extends DashboardFragment {
         }
     }
 
+        @Nullable
+    private Bitmap buildTintedMascotBitmap(@NonNull Context context) {
+        try {
+            final BitmapFactory.Options opts = new BitmapFactory.Options();
+            opts.inScaled = false;
+            opts.inPreferredConfig = Bitmap.Config.ARGB_8888;
+            final Bitmap base = BitmapFactory.decodeResource(
+                    context.getResources(), R.drawable.bianca_mascot, opts);
+            final Bitmap mask = BitmapFactory.decodeResource(
+                    context.getResources(), R.drawable.bianca_hair_mask, opts);
+            if (base == null || mask == null
+                    || base.getWidth() != mask.getWidth()
+                    || base.getHeight() != mask.getHeight()) {
+                return base;
+            }
+            final int width = base.getWidth();
+            final int height = base.getHeight();
+            final int[] basePixels = new int[width * height];
+            final int[] maskPixels = new int[width * height];
+            base.getPixels(basePixels, 0, width, 0, 0, width, height);
+            mask.getPixels(maskPixels, 0, width, 0, 0, width, height);
+
+            final int accentColor = context.getColor(android.R.color.system_accent1_300);
+            final float[] accentHsl = new float[3];
+            ColorUtils.colorToHSL(accentColor, accentHsl);
+            final float[] pixelHsl = new float[3];
+
+            for (int i = 0; i < basePixels.length; i++) {
+                final int maskAlpha = Color.alpha(maskPixels[i]);
+                if (maskAlpha == 0) {
+                    continue;
+                }
+                final int src = basePixels[i];
+                final int srcA = Color.alpha(src);
+                if (srcA == 0) {
+                    continue;
+                }
+                final int srcR = Color.red(src);
+                final int srcG = Color.green(src);
+                final int srcB = Color.blue(src);
+                // Luminosity-preserving HSL tint using Material You accent hue & saturation
+                final float lum = (0.299f * srcR + 0.587f * srcG + 0.114f * srcB) / 255f;
+                pixelHsl[0] = accentHsl[0];
+                pixelHsl[1] = accentHsl[1];
+                pixelHsl[2] = Math.max(0f, Math.min(1f, lum * 0.88f + accentHsl[2] * 0.12f));
+                final int tinted = ColorUtils.HSLToColor(pixelHsl);
+                final float w = maskAlpha / 255f;
+                final int outR = Math.round(srcR * (1f - w) + Color.red(tinted) * w);
+                final int outG = Math.round(srcG * (1f - w) + Color.green(tinted) * w);
+                final int outB = Math.round(srcB * (1f - w) + Color.blue(tinted) * w);
+                basePixels[i] = Color.argb(srcA, outR, outG, outB);
+            }
+            final Bitmap out = Bitmap.createBitmap(width, height, Bitmap.Config.ARGB_8888);
+            out.setPixels(basePixels, 0, width, 0, 0, width, height);
+            mask.recycle();
+            base.recycle();
+            return out;
+        } catch (Exception e) {
+            Log.w(LOG_TAG, "Failed to tint Bianca mascot bitmap", e);
+            return null;
+        }
+    }
+
     @Nullable
     private Drawable loadDeviceWallpaper(@NonNull Context context) {
         try {
@@ -218,7 +294,7 @@ public class MyDeviceInfoFragment extends DashboardFragment {
     }
 
     private boolean isHeaderBlurEnabled(@NonNull Context context) {
-        return getHeaderPrefs(context).getBoolean(PREF_KEY_HEADER_BLUR, false);
+        return getHeaderPrefs(context).getBoolean(PREF_KEY_HEADER_BLUR, true);
     }
 
     private void setHeaderBlurEnabled(@NonNull Context context, boolean enabled) {
