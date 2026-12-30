@@ -197,4 +197,8 @@
     <string name="blur_surfaces_category">Surfaces</string>
     <string name="blur_on_more_surfaces_title">Expanded blur</string>
     <string name="blur_on_more_surfaces_summary">Apply blur to volume panel, power menu, and bottom sheets</string>
+
+    <!-- Disable gesture pill -->
+    <string name="gesture_navbar_pill_hidden_title">Disable gesture pill</string>
+    <string name="gesture_navbar_pill_hidden_summary">Hide the navigation bar pill while keeping gesture navigation enabled</string>
 </resources>

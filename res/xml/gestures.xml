@@ -114,6 +114,13 @@
         android:summary="@string/click_partial_screenshot_summary"
         android:defaultValue="false" />
 
+    <!-- Disable gesture pill -->
+    <com.android.settings.custom.preference.SystemSettingSwitchPreference
+        android:key="gesture_navbar_pill_hidden"
+        android:title="@string/gesture_navbar_pill_hidden_title"
+        android:summary="@string/gesture_navbar_pill_hidden_summary"
+        android:defaultValue="false" />
+
     <com.android.settingslib.PrimarySwitchPreference
         android:key="gesture_prevent_ringing_summary"
         android:title="@string/gesture_prevent_ringing_screen_title"
