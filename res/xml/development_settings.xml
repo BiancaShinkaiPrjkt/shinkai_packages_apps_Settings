@@ -360,11 +360,6 @@
             android:entries="@array/ingress_rate_limit_entries"
             android:entryValues="@array/ingress_rate_limit_values" />
 
-        <com.android.settingslib.RestrictedPreference
-            android:key="default_usb_configuration"
-            android:fragment="com.android.settings.connecteddevice.usb.UsbDefaultFragment"
-            android:title="@string/usb_default_label"/>
-
         <SwitchPreferenceCompat
             android:key="nfc_verbose_vendor_log"
             android:title="@string/nfc_verbose_vendor_log_title"

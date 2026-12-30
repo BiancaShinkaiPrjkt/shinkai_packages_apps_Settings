@@ -7,12 +7,12 @@
     <!-- Default USB configuration -->
     <Preference
         android:key="default_usb_configuration"
-        android:title="@string/usb_default_config_title"
+        android:title="@string/usb_default_label"
         android:summary="@string/usb_default_config_summary"
         android:fragment="com.android.settings.connecteddevice.usb.UsbDefaultFragment" />
 
     <!-- Allow application downgrade -->
-    <com.custom.settings.preferences.GlobalSettingSwitchPreference
+    <com.android.settings.custom.preference.GlobalSettingSwitchPreference
         android:key="pm_downgrade_allowed"
         android:title="@string/miscellaneous_app_downgrade_title"
         android:summary="@string/miscellaneous_app_downgrade_summary"
@@ -33,7 +33,7 @@
         android:defaultValue="false" />
 
     <!-- Disable flash sms -->
-    <com.custom.settings.preferences.SystemSettingSwitchPreference
+    <com.android.settings.custom.preference.SystemSettingSwitchPreference
         android:key="disable_flash_sms"
         android:title="@string/disable_flash_sms_title"
         android:summary="@string/disable_flash_sms_summary"

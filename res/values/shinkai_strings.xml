@@ -93,6 +93,7 @@
 
     <!-- Additional Settings -->
     <string name="additional_settings_title">Additional Settings</string>
+    <string name="usb_default_config_summary">Choose the default behavior when connected to a device via USB</string>
     <string name="miscellaneous_app_downgrade_title">Allow app downgrade</string>
     <string name="miscellaneous_app_downgrade_summary">Allow downgrading system apps. This may cause crashes and data loss.</string>
     <string name="pm_signature_bypass_title">Disable signature verification</string>
@@ -103,18 +104,6 @@
     <!-- Flash SMS -->
     <string name="disable_flash_sms_title">Disable Flash SMS</string>
     <string name="disable_flash_sms_summary">Converts full-screen flash messages into standard text SMS.</string>
-
-    <!-- Battery stats reset mode -->
-    <string name="battery_stats_reset_mode_title">Battery usage tracking</string>
-    <string name="time_category_last_full_charge">Time since last full charge</string>
-    <string-array name="battery_stats_reset_mode_entries" translatable="false">
-        <item>Screen time (Default)</item>
-        <item>Total time since 100% charge</item>
-    </string-array>
-    <string-array name="battery_stats_reset_mode_values" translatable="false">
-        <item>0</item>
-        <item>1</item>
-    </string-array>
 
     <!-- Quick settings -->
     <string name="quick_settings_title">Quick settings</string>

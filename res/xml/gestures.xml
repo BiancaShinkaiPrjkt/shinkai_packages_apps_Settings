@@ -107,8 +107,8 @@
         android:fragment="com.android.settings.gestures.SwipeToScreenshotGestureSettings"
         settings:controller="com.android.settings.gestures.SwipeToScreenshotPreferenceController" />
 
-    <!-- click to take partial screenshot -->		
-    <com.custom.settings.preferences.SystemSettingSwitchPreference
+    <!-- click to take partial screenshot -->
+    <com.android.settings.custom.preference.SystemSettingSwitchPreference
         android:key="click_partial_screenshot"
         android:title="@string/click_partial_screenshot_title"
         android:summary="@string/click_partial_screenshot_summary"
