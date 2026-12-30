@@ -91,6 +91,15 @@
     <string name="multi_audio_focus_title">Multi audio focus</string>
     <string name="multi_audio_focus_summary">Allow multiple apps to play audio simultaneously</string>
 
+    <!-- Additional Settings -->
+    <string name="additional_settings_title">Additional Settings</string>
+    <string name="miscellaneous_app_downgrade_title">Allow app downgrade</string>
+    <string name="miscellaneous_app_downgrade_summary">Allow downgrading system apps. This may cause crashes and data loss.</string>
+    <string name="pm_signature_bypass_title">Disable signature verification</string>
+    <string name="pm_signature_bypass_summary">Allow installing modified or differently signed apps over existing ones. Keep off when not needed.</string>
+    <string name="miscellaneous_pairip_activity_block_title">Block PairIP license check</string>
+    <string name="miscellaneous_pairip_activity_block_summary">Prevent apps from showing the "Get this app from Play" screen when not installed via the Play Store</string>
+
     <!-- Floating rotation button -->
     <string name="floating_rotation_button_title">Floating rotate button</string>
     <string name="floating_rotation_button_summary">Show a floating rotate button when device is rotated</string>
