@@ -113,10 +113,13 @@
 
     <!-- Quick settings -->
     <string name="quick_settings_title">Quick settings</string>
-    <string name="quick_settings_summary">Appearance, media player, sliders and data usage</string>
+    <string name="quick_settings_summary">Appearance, layout, media player, sliders and data usage</string>
     <string name="qs_appearance_category">Appearance</string>
     <string name="qs_single_tone_title">Single tone Quick Settings</string>
     <string name="qs_single_tone_summary">Use a unified background tone for Quick Settings and notifications</string>
+    <string name="qs_layout_category">Layout</string>
+    <string name="qs_disable_split_shade_title">Disable split QS</string>
+    <string name="qs_disable_split_shade_summary">Use single-column Quick Settings and notifications in landscape</string>
     <string name="qs_media_player_category">Media player</string>
     <string name="qs_compact_media_player_mode_title">Compact media player</string>
     <string name="qs_compact_media_player_mode_summary">Use a compact, artwork-tinted media card in the shade</string>
