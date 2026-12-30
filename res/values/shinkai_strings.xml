@@ -278,4 +278,21 @@
     <string name="status_bar_colored_icons_summary">Use launcher icons for app notifications</string>
     <string name="status_bar_notif_count_title">Notification count</string>
     <string name="status_bar_notif_count_summary">Display the number of unread notifications on each app icon</string>
+
+    <!-- Status bar battery percentage style -->
+    <string name="status_bar_battery_percent_style_title">Battery percentage style</string>
+    <string-array name="status_bar_battery_percent_style_entries">
+        <item>Inside icon</item>
+        <item>Outside right</item>
+        <item>Outside left</item>
+        <item>Percentage only</item>
+        <item>Hidden</item>
+    </string-array>
+    <string-array name="status_bar_battery_percent_style_values" translatable="false">
+        <item>0</item>
+        <item>1</item>
+        <item>2</item>
+        <item>3</item>
+        <item>4</item>
+    </string-array>
 </resources>

@@ -97,8 +97,24 @@ public class BatteryPercentagePreferenceController extends BasePreferenceControl
     @Override
     public boolean onPreferenceChange(Preference preference, Object newValue) {
         boolean showPercentage = (Boolean) newValue;
-        Settings.System.putInt(mContext.getContentResolver(), SHOW_BATTERY_PERCENT,
-                showPercentage ? 1 : 0);
+        if (showPercentage) {
+            int lastStyle = StatusBarBatteryPercentStylePreferenceController.sanitizeVisibleStyle(
+                    Settings.System.getInt(
+                            mContext.getContentResolver(),
+                            StatusBarBatteryPercentStylePreferenceController.KEY_LAST_STYLE,
+                            StatusBarBatteryPercentStylePreferenceController.STYLE_INSIDE));
+            Settings.System.putInt(
+                    mContext.getContentResolver(),
+                    StatusBarBatteryPercentStylePreferenceController.KEY_STYLE,
+                    lastStyle);
+            Settings.System.putInt(mContext.getContentResolver(), SHOW_BATTERY_PERCENT, 1);
+        } else {
+            Settings.System.putInt(
+                    mContext.getContentResolver(),
+                    StatusBarBatteryPercentStylePreferenceController.KEY_STYLE,
+                    StatusBarBatteryPercentStylePreferenceController.STYLE_HIDDEN);
+            Settings.System.putInt(mContext.getContentResolver(), SHOW_BATTERY_PERCENT, 0);
+        }
         FeatureFactory.getFeatureFactory().getMetricsFeatureProvider()
                 .action(mContext, SettingsEnums.OPEN_BATTERY_PERCENTAGE, showPercentage);
         return true;

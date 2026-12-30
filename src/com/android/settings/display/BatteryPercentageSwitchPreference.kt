@@ -110,6 +110,35 @@ class BatteryPercentageSwitchPreference :
             context.resources.getBoolean(
                 com.android.internal.R.bool.config_defaultBatteryPercentageSetting
             ) as T
+
+        override fun <T : Any> setValue(key: String, valueType: Class<T>, value: T?) {
+            val showPercentage = value as? Boolean
+            if (showPercentage != null) {
+                val cr = context.contentResolver
+                if (showPercentage) {
+                    val lastStyle =
+                        StatusBarBatteryPercentStylePreferenceController.sanitizeVisibleStyle(
+                            Settings.System.getInt(
+                                cr,
+                                StatusBarBatteryPercentStylePreferenceController.KEY_LAST_STYLE,
+                                StatusBarBatteryPercentStylePreferenceController.STYLE_INSIDE,
+                            )
+                        )
+                    Settings.System.putInt(
+                        cr,
+                        StatusBarBatteryPercentStylePreferenceController.KEY_STYLE,
+                        lastStyle,
+                    )
+                } else {
+                    Settings.System.putInt(
+                        cr,
+                        StatusBarBatteryPercentStylePreferenceController.KEY_STYLE,
+                        StatusBarBatteryPercentStylePreferenceController.STYLE_HIDDEN,
+                    )
+                }
+            }
+            super.setValue(key, valueType, value)
+        }
     }
 
     companion object {
