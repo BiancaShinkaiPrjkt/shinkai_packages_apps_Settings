@@ -255,6 +255,9 @@ import com.android.settings.wifi.savedaccesspoints2.SavedAccessPointsWifiSetting
 import com.android.settings.wifi.tether.WifiTetherSettings;
 
 import com.android.settings.livedisplay.LiveDisplaySettings;
+import com.android.settings.system.spoofing.HideAppListSettings;
+import com.android.settings.system.spoofing.IsolationPolicySettings;
+import com.android.settings.system.spoofing.PlayStoreDetachSettings;
 import com.android.settings.system.spoofing.TrickyStore;
 import ink.kscope.settings.wifi.tether.WifiTetherClientManager;
 
@@ -502,6 +505,9 @@ public class SettingsGateway {
         LiveDisplaySettings.class.getName(),
         RefreshRateSettings.class.getName(),
         TrickyStore.class.getName(),
+        HideAppListSettings.class.getName(),
+        PlayStoreDetachSettings.class.getName(),
+        IsolationPolicySettings.class.getName(),
         WifiTetherClientManager.class.getName(),
     };
 
