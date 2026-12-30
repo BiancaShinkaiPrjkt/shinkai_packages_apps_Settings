@@ -135,8 +135,6 @@ public class MyDeviceInfoFragment extends DashboardFragment {
         final View headerCard = headerPreference.findViewById(R.id.firmware_header_card);
         final ImageView wallpaperView = headerPreference.findViewById(
                 R.id.firmware_header_wallpaper);
-        final TextView deviceNameView = headerPreference.findViewById(
-                R.id.firmware_header_device_name);
         final ImageView mascotView = headerPreference.findViewById(
                 R.id.bianca_header_mascot);
         final View latestVersionButton = headerPreference.findViewById(
@@ -155,12 +153,6 @@ public class MyDeviceInfoFragment extends DashboardFragment {
                 wallpaperView.setImageDrawable(wallpaperDrawable);
             }
             applyWallpaperBlur(wallpaperView, isHeaderBlurEnabled(context));
-        }
-
-        if (deviceNameView != null) {
-            deviceNameView.setText(getHeaderDeviceName(context));
-            deviceNameView.setOnClickListener(
-                    v -> showEditDeviceNameDialog(context, deviceNameView));
         }
 
         if (headerCard != null && wallpaperView != null) {
