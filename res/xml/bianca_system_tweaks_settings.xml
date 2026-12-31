@@ -5,14 +5,44 @@
         android:title="@string/bianca_system_tweaks_settings_title">
 
     <PreferenceCategory
-        android:key="bianca_connectivity_category"
-        android:title="@string/bianca_connectivity_category_title">
+        android:key="bianca_screenshots_clipboard_category"
+        android:title="@string/bianca_screenshots_clipboard_category_title">
 
-        <Preference
-            android:key="default_usb_configuration"
-            android:title="@string/usb_default_label"
-            android:summary="@string/usb_default_config_summary"
-            android:fragment="com.android.settings.connecteddevice.usb.UsbDefaultFragment" />
+        <com.android.settings.custom.preference.GlobalSettingSwitchPreference
+            android:key="window_ignore_secure"
+            android:title="@string/ignore_window_secure_title"
+            android:summary="@string/ignore_window_secure_summary"
+            android:defaultValue="false" />
+
+        <com.android.settings.custom.preference.GlobalSettingSwitchPreference
+            android:key="hide_screen_capture_status"
+            android:title="@string/hide_screen_capture_status_title"
+            android:summary="@string/hide_screen_capture_status_summary"
+            android:defaultValue="false" />
+
+        <com.android.settings.custom.preference.SystemSettingSwitchPreference
+            android:key="screenshot_clipboard_only"
+            android:title="@string/screenshot_clipboard_only_title"
+            android:summary="@string/screenshot_clipboard_only_summary"
+            android:defaultValue="false" />
+
+        <com.android.settings.custom.preference.SecureSettingSwitchPreference
+            android:key="show_clipboard_overlay"
+            android:title="@string/show_clipboard_overlay_title"
+            android:summary="@string/show_clipboard_overlay_summary"
+            android:defaultValue="true" />
+
+    </PreferenceCategory>
+
+    <PreferenceCategory
+        android:key="bianca_display_messaging_category"
+        android:title="@string/bianca_display_messaging_category_title">
+
+        <com.android.settings.custom.preference.SecureSettingSwitchPreference
+            android:key="show_rotation_suggestions"
+            android:title="@string/floating_rotation_button_title"
+            android:summary="@string/floating_rotation_button_summary"
+            android:defaultValue="true" />
 
         <com.android.settings.custom.preference.SystemSettingSwitchPreference
             android:key="disable_flash_sms"
@@ -20,11 +50,17 @@
             android:summary="@string/disable_flash_sms_summary"
             android:defaultValue="false" />
 
+        <com.android.settings.custom.preference.SystemSettingSwitchPreference
+            android:key="block_wallpaper_dimming"
+            android:title="@string/block_wallpaper_dimming_title"
+            android:summary="@string/block_wallpaper_dimming_summary"
+            android:defaultValue="false" />
+
     </PreferenceCategory>
 
     <PreferenceCategory
-        android:key="bianca_packages_category"
-        android:title="@string/bianca_packages_category_title">
+        android:key="bianca_apps_permissions_category"
+        android:title="@string/bianca_apps_permissions_category_title">
 
         <com.android.settings.custom.preference.GlobalSettingSwitchPreference
             android:key="pm_downgrade_allowed"
@@ -32,10 +68,10 @@
             android:summary="@string/miscellaneous_app_downgrade_summary"
             android:defaultValue="false" />
 
-        <com.custom.settings.preferences.SystemPropertySwitchPreference
-            android:key="persist.sys.pm.signature_bypass"
-            android:title="@string/pm_signature_bypass_title"
-            android:summary="@string/pm_signature_bypass_summary"
+        <com.android.settings.custom.preference.GlobalSettingSwitchPreference
+            android:key="no_storage_restrict"
+            android:title="@string/no_storage_restrict_title"
+            android:summary="@string/no_storage_restrict_summary"
             android:defaultValue="false" />
 
         <com.custom.settings.preferences.SystemPropertySwitchPreference
@@ -44,8 +80,13 @@
             android:summary="@string/miscellaneous_pairip_activity_block_summary"
             android:defaultValue="false" />
 
-    </PreferenceCategory>
+        <com.custom.settings.preferences.SystemPropertySwitchPreference
+            android:key="persist.sys.pm.signature_bypass"
+            android:title="@string/pm_signature_bypass_title"
+            android:summary="@string/pm_signature_bypass_summary"
+            android:defaultValue="false" />
 
+    </PreferenceCategory>
 
     <PreferenceCategory
         android:key="bianca_tools_category"
@@ -57,6 +98,12 @@
             android:summary="@string/mock_location_summary"
             android:icon="@drawable/ic_mock_location"
             android:fragment="com.android.settings.location.mock.MockLocationFragment" />
+
+        <Preference
+            android:key="default_usb_configuration"
+            android:title="@string/usb_default_label"
+            android:summary="@string/usb_default_config_summary"
+            android:fragment="com.android.settings.connecteddevice.usb.UsbDefaultFragment" />
 
     </PreferenceCategory>
 

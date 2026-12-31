@@ -973,11 +973,36 @@
     <string name="bianca_interface_settings_summary">Status bar battery style and lock screen tweaks</string>
     <string name="bianca_ui_category_title">Status bar &amp; UI</string>
     <string name="bianca_privacy_settings_title">Privacy &amp; spoofing</string>
-    <string name="bianca_privacy_settings_summary">Spoofing and window security controls</string>
+    <string name="bianca_privacy_settings_summary">Spoofing and status bar privacy indicators</string>
     <string name="bianca_system_tweaks_settings_title">System &amp; app tweaks</string>
-    <string name="bianca_system_tweaks_settings_summary">USB defaults, package bypass and SMS tweaks</string>
-    <string name="bianca_connectivity_category_title">Connectivity &amp; messaging</string>
-    <string name="bianca_packages_category_title">Package &amp; app bypass</string>
+    <string name="bianca_system_tweaks_settings_summary">Screenshots, display, apps and system tools</string>
+    <string name="bianca_screenshots_clipboard_category_title">Screenshots and clipboard</string>
+    <string name="bianca_display_messaging_category_title">Display and messaging</string>
+    <string name="bianca_apps_permissions_category_title">Apps and permissions</string>
+
+    <!-- Hide screen capture status -->
+    <string name="hide_screen_capture_status_title">Hide screen capture status</string>
+    <string name="hide_screen_capture_status_summary">Hide screenshot and screen recording status from apps and allow capturing secure windows</string>
+
+    <!-- Copy screenshots to clipboard -->
+    <string name="screenshot_clipboard_only_title">Copy screenshots to clipboard</string>
+    <string name="screenshot_clipboard_only_summary">Copy screenshots to the clipboard instead of saving to storage</string>
+
+    <!-- Show clipboard overlay -->
+    <string name="show_clipboard_overlay_title">Show clipboard overlay</string>
+    <string name="show_clipboard_overlay_summary">Show an overlay in the bottom corner when copying to the clipboard</string>
+
+    <!-- Floating rotate button -->
+    <string name="floating_rotation_button_title">Floating rotate button</string>
+    <string name="floating_rotation_button_summary">Show a floating rotate button when auto-rotate is off</string>
+
+    <!-- Ignore wallpaper dimming requests -->
+    <string name="block_wallpaper_dimming_title">Ignore wallpaper dimming requests</string>
+    <string name="block_wallpaper_dimming_summary">Prevent apps from dimming the home or lock screen wallpaper</string>
+
+    <!-- No storage restriction -->
+    <string name="no_storage_restrict_title">No storage restriction</string>
+    <string name="no_storage_restrict_summary">Remove the restriction when selecting folders through Storage Access Framework</string>
 
     <!-- Always-on display when charging -->
     <string name="doze_on_charge_title">Always on when charging</string>

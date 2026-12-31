@@ -15,4 +15,23 @@
     <string name="isolation_policy_empty">Tidak ada aplikasi yang cocok</string>
     <string name="isolation_policy_loading">Memuat aplikasi terpasang…</string>
     <string name="isolation_policy_applied">Diterapkan ke %1$s</string>
+
+    <!-- System & app tweaks -->
+    <string name="bianca_privacy_settings_summary">Spoofing dan indikator privasi bilah status</string>
+    <string name="bianca_system_tweaks_settings_summary">Tangkapan layar, tampilan, aplikasi, dan alat sistem</string>
+    <string name="bianca_screenshots_clipboard_category_title">Tangkapan layar dan papan klip</string>
+    <string name="bianca_display_messaging_category_title">Tampilan dan pesan</string>
+    <string name="bianca_apps_permissions_category_title">Aplikasi dan izin</string>
+    <string name="hide_screen_capture_status_title">Sembunyikan status tangkapan layar</string>
+    <string name="hide_screen_capture_status_summary">Sembunyikan status tangkapan dan perekaman layar dari aplikasi serta izinkan menangkap jendela aman</string>
+    <string name="screenshot_clipboard_only_title">Salin tangkapan layar ke papan klip</string>
+    <string name="screenshot_clipboard_only_summary">Salin tangkapan layar ke papan klip alih-alih menyimpan ke penyimpanan</string>
+    <string name="show_clipboard_overlay_title">Tampilkan overlay papan klip</string>
+    <string name="show_clipboard_overlay_summary">Tampilkan overlay di pojok bawah saat menyalin ke papan klip</string>
+    <string name="floating_rotation_button_title">Tombol putar mengambang</string>
+    <string name="floating_rotation_button_summary">Tampilkan tombol putar mengambang saat rotasi otomatis mati</string>
+    <string name="block_wallpaper_dimming_title">Abaikan peredupan wallpaper</string>
+    <string name="block_wallpaper_dimming_summary">Cegah aplikasi meredupkan wallpaper layar utama atau kunci</string>
+    <string name="no_storage_restrict_title">Tanpa batasan penyimpanan</string>
+    <string name="no_storage_restrict_summary">Hapus batasan saat memilih folder melalui Storage Access Framework</string>
 </resources>
