@@ -404,4 +404,12 @@
     <string name="power_insight_none">None</string>
     <string name="power_insight_percent_value"><xliff:g id="percent" example="80">%1$d</xliff:g>%%</string>
     <string name="power_insight_placeholder_dash">—</string>
+
+    <string name="audio_sharing_enable_bluetooth">Turn on Bluetooth to share audio</string>
+    <string name="audio_sharing_unavailable">Bluetooth audio sharing is unavailable</string>
+    <string name="audio_sharing_switching">Switching audio devices…</string>
+    <string name="audio_sharing_failed">Couldn’t connect both devices. Tap to try again.</string>
+    <string name="audio_sharing_waiting">Waiting for the other device to reconnect</string>
+    <string name="audio_sharing_active">Sharing audio with 2 devices</string>
+    <string name="audio_sharing_active_codec">Sharing audio with 2 devices · %1$s</string>
 </resources>
