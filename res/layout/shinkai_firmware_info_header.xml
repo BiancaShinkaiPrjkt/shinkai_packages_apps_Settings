@@ -68,40 +68,30 @@
 
                     <ImageView
                         android:id="@+id/bianca_header_mascot"
-                        android:layout_width="48dp"
-                        android:layout_height="48dp"
+                        android:layout_width="46dp"
+                        android:layout_height="46dp"
                         android:layout_marginEnd="10dp"
                         android:contentDescription="@null"
                         android:scaleType="fitCenter"
                         android:src="@drawable/bianca_mascot" />
 
-                    <FrameLayout
+                    <TextView
+                        android:id="@+id/bianca_header_brand_primary"
                         android:layout_width="wrap_content"
-                        android:layout_height="wrap_content">
-
-                        <View
-                            android:layout_width="match_parent"
-                            android:layout_height="12dp"
-                            android:layout_gravity="bottom|fill_horizontal"
-                            android:layout_marginBottom="3dp"
-                            android:alpha="0.75"
-                            android:background="@drawable/bianca_title_highlight_pill" />
-
-                        <TextView
-                            android:layout_width="wrap_content"
-                            android:layout_height="wrap_content"
-                            android:paddingStart="4dp"
-                            android:paddingEnd="4dp"
-                            android:fontFamily="@font/product_sans_bold"
-                            android:includeFontPadding="false"
-                            android:shadowColor="#66000000"
-                            android:shadowDy="2"
-                            android:shadowRadius="4"
-                            android:text="@string/bianca_header_brand_primary"
-                            android:textColor="@android:color/white"
-                            android:textSize="28sp" />
-
-                    </FrameLayout>
+                        android:layout_height="wrap_content"
+                        android:background="@drawable/bianca_title_highlight_pill"
+                        android:fontFamily="@font/product_sans_bold"
+                        android:includeFontPadding="false"
+                        android:maxLines="1"
+                        android:paddingStart="5dp"
+                        android:paddingEnd="5dp"
+                        android:shadowColor="#66000000"
+                        android:shadowDy="2"
+                        android:shadowRadius="4"
+                        android:singleLine="true"
+                        android:text="@string/bianca_header_brand_primary"
+                        android:textColor="@android:color/white"
+                        android:textSize="28sp" />
 
                     <TextView
                         android:layout_width="wrap_content"
@@ -109,9 +99,11 @@
                         android:layout_marginStart="5dp"
                         android:fontFamily="@*android:string/config_headlineFontFamily"
                         android:includeFontPadding="false"
+                        android:maxLines="1"
                         android:shadowColor="#66000000"
                         android:shadowDy="2"
                         android:shadowRadius="4"
+                        android:singleLine="true"
                         android:text="@string/bianca_header_brand_secondary"
                         android:textColor="@android:color/white"
                         android:textSize="28sp" />
@@ -126,9 +118,11 @@
                     android:layout_marginTop="4dp"
                     android:fontFamily="sans-serif-medium"
                     android:letterSpacing="0.12"
+                    android:maxLines="1"
                     android:shadowColor="#66000000"
                     android:shadowDy="1"
                     android:shadowRadius="3"
+                    android:singleLine="true"
                     android:text="@string/bianca_header_katakana"
                     android:textColor="@android:color/white"
                     android:textSize="14sp" />

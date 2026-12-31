@@ -137,8 +137,14 @@ public class MyDeviceInfoFragment extends DashboardFragment {
                 R.id.firmware_header_wallpaper);
         final ImageView mascotView = headerPreference.findViewById(
                 R.id.bianca_header_mascot);
+        final View brandPrimaryView = headerPreference.findViewById(
+                R.id.bianca_header_brand_primary);
         final View latestVersionButton = headerPreference.findViewById(
                 R.id.firmware_header_latest_btn);
+
+        if (brandPrimaryView != null && brandPrimaryView.getBackground() != null) {
+            brandPrimaryView.getBackground().mutate().setAlpha(192);
+        }
 
         if (mascotView != null) {
             final Bitmap tintedMascot = buildTintedMascotBitmap(context);
