@@ -16,18 +16,26 @@
 
 package com.android.settings.deviceinfo.aboutphone;
 
+import android.content.ActivityNotFoundException;
 import android.content.Context;
+import android.content.Intent;
+import android.net.Uri;
 import android.os.SystemProperties;
 import android.text.TextUtils;
+import android.util.Log;
+
+import androidx.preference.Preference;
 
 import com.android.settings.R;
 import com.android.settings.core.BasePreferenceController;
 
 public class ShinkaiVersionInfoPreferenceController extends BasePreferenceController {
 
+    private static final String TAG = "ShinkaiVersionInfoCtrl";
     private static final String PROP_SHINKAI_VERSION = "shinkai.version";
     private static final String PROP_RO_SHINKAI_VERSION = "ro.shinkai.version";
-
+    private static final Uri SHINKAI_GITHUB_URI =
+            Uri.parse("https://github.com/BiancaShinkaiPrjkt");
 
     public ShinkaiVersionInfoPreferenceController(Context context, String preferenceKey) {
         super(context, preferenceKey);
@@ -49,4 +57,17 @@ public class ShinkaiVersionInfoPreferenceController extends BasePreferenceContro
                 : version;
     }
 
+    @Override
+    public boolean handlePreferenceTreeClick(Preference preference) {
+        if (!TextUtils.equals(preference.getKey(), getPreferenceKey())) {
+            return false;
+        }
+        final Intent intent = new Intent(Intent.ACTION_VIEW, SHINKAI_GITHUB_URI);
+        try {
+            mContext.startActivity(intent);
+        } catch (ActivityNotFoundException e) {
+            Log.w(TAG, "Unable to open Bianca project URL", e);
+        }
+        return true;
+    }
 }
