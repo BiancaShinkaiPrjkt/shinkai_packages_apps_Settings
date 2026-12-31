@@ -5,6 +5,11 @@
         <Preference android:key="audio_sharing_dual_a2dp"
             android:title="@string/audio_output_dual_a2dp_title"
             android:summary="@string/audio_output_dual_a2dp_summary" />
+        <com.android.settings.custom.preference.SecureSettingSwitchPreference
+            android:key="qs_dual_audio_sharing"
+            android:title="@string/audio_sharing_qs_title"
+            android:summary="@string/audio_sharing_qs_summary"
+            android:defaultValue="true" />
         <com.custom.settings.preferences.SystemSettingSwitchPreference
             android:key="bt_wired_coplay_enabled"
             android:title="@string/bt_wired_coplay_title"
