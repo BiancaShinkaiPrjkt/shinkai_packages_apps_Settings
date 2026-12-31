@@ -116,22 +116,10 @@
             settings:controller="com.android.settings.gestures.SystemNavigationPreferenceController"/>
 
         <Preference
-            android:key="quick_settings"
-            android:title="@string/quick_settings_title"
-            android:summary="@string/quick_settings_summary"
-            android:fragment="com.android.settings.display.QuickSettings"/>
-
-        <Preference
             android:key="blur_settings"
             android:title="@string/blur_settings_title"
             android:summary="@string/blur_settings_summary"
             android:fragment="com.android.settings.display.BlurSettingsFragment"/>
-
-        <Preference
-            android:key="font_picker"
-            android:title="@string/font_picker_title"
-            android:summary="@string/font_picker_summary"
-            android:fragment="com.android.settings.display.fonts.FontPickerFragment"/>
 
     </PreferenceCategory>
 

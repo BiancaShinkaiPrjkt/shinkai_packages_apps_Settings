@@ -8,6 +8,18 @@
         android:key="bianca_ui_category"
         android:title="@string/bianca_ui_category_title">
 
+        <Preference
+            android:key="quick_settings"
+            android:title="@string/quick_settings_title"
+            android:summary="@string/quick_settings_summary"
+            android:fragment="com.android.settings.display.QuickSettings" />
+
+        <Preference
+            android:key="font_picker"
+            android:title="@string/font_picker_title"
+            android:summary="@string/font_picker_summary"
+            android:fragment="com.android.settings.display.fonts.FontPickerFragment" />
+
         <ListPreference
             android:key="status_bar_battery_percent_style"
             android:title="@string/status_bar_battery_percent_style_title"

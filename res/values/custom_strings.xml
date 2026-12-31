@@ -35,7 +35,7 @@
 
     <!-- Double tap to sleep on status bar or lockscreen -->
     <string name="status_bar_double_tap_to_sleep_title">Tap to sleep</string>
-    <string name="status_bar_double_tap_to_sleep_summary">Double-tap on the status bar or lockscreen to turn off the display</string>
+    <string name="status_bar_double_tap_to_sleep_summary">Double-tap on the home screen or lockscreen to turn off the display</string>
 
     <!-- Hotspot extras -->
     <string name="tethering_allow_vpn_upstreams_title">Use VPN for connected devices</string>
@@ -970,7 +970,7 @@
     <!-- Additional settings categories -->
     <string name="additional_settings_summary">Interface, privacy, spoofing and system tweaks</string>
     <string name="bianca_interface_settings_title">Interface &amp; appearance</string>
-    <string name="bianca_interface_settings_summary">Status bar battery style and lock screen tweaks</string>
+    <string name="bianca_interface_settings_summary">Quick Settings, fonts, battery style and lock screen tweaks</string>
     <string name="bianca_ui_category_title">Status bar &amp; UI</string>
     <string name="bianca_privacy_settings_title">Privacy &amp; spoofing</string>
     <string name="bianca_privacy_settings_summary">Spoofing and status bar privacy indicators</string>
