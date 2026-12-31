@@ -55,7 +55,7 @@ public class ShinkaiDevicePreferenceController extends BasePreferenceController 
     @Override
     public CharSequence getSummary() {
         for (String prop : MAINTAINER_PROPS) {
-            final String maintainer = SystemProperties.get(prop, "").trim();
+            final String maintainer = SystemProperties.get(prop, "").replace('_', ' ').trim();
             if (!TextUtils.isEmpty(maintainer)) {
                 return maintainer;
             }
