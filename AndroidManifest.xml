@@ -4035,6 +4035,17 @@
         </activity>
 
         <activity
+            android:name="Settings$BatteryMonitorActivity"
+            android:label="@string/detailed_battery_stats_title"
+            android:permission="android.permission.BATTERY_STATS"
+            android:exported="true">
+            <meta-data android:name="com.android.settings.FRAGMENT_CLASS"
+                android:value="com.android.settings.fuelgauge.batteryusage.DetailedBatteryStats" />
+            <meta-data android:name="com.android.settings.HIGHLIGHT_MENU_KEY"
+                android:value="@string/menu_key_battery" />
+        </activity>
+
+        <activity
             android:name="Settings$PowerUsageAdvancedActivity"
             android:label="@string/advanced_battery_title"
             android:exported="true"

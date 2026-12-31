@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources xmlns:xliff="urn:oasis:names:tc:xliff:document:1.2">
+    <color name="monitor_primary_container">@android:color/system_primary_container_light</color>
+    <color name="monitor_on_primary_container">@android:color/system_on_primary_container_light</color>
+    <color name="monitor_secondary_container">@android:color/system_secondary_container_light</color>
+    <color name="monitor_on_secondary_container">@android:color/system_on_secondary_container_light</color>
+    <color name="monitor_primary">@android:color/system_primary_light</color>
+    <color name="monitor_surface_container_highest">@android:color/system_surface_container_highest_light</color>
+    <color name="monitor_on_surface">@android:color/system_on_surface_light</color>
+</resources>

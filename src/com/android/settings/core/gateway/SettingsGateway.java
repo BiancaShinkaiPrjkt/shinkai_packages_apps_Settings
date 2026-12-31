@@ -133,6 +133,7 @@ import com.android.settings.fuelgauge.AdvancedPowerUsageDetail;
 import com.android.settings.fuelgauge.batterysaver.BatterySaverScheduleSettings;
 import com.android.settings.fuelgauge.batterysaver.BatterySaverSettings;
 import com.android.settings.fuelgauge.batteryusage.PowerUsageAdvanced;
+import com.android.settings.fuelgauge.batteryusage.DetailedBatteryStats;
 import com.android.settings.fuelgauge.batteryusage.PowerUsageSummary;
 import com.android.settings.fuelgauge.powerinsight.PowerInsightSettings;
 import com.android.settings.gestures.ButtonNavigationSettingsFragment;
@@ -360,6 +361,7 @@ public class SettingsGateway {
         PublicVolumeSettings.class.getName(),
         DevelopmentSettingsDashboardFragment.class.getName(),
         WifiDisplaySettings.class.getName(),
+        DetailedBatteryStats.class.getName(),
         PowerUsageSummary.class.getName(),
         PowerInsightSettings.class.getName(),
         PowerUsageAdvanced.class.getName(),
@@ -541,6 +543,7 @@ public class SettingsGateway {
         Settings.DisplaySettingsActivity.class.getName(),
         Settings.SoundSettingsActivity.class.getName(),
         Settings.StorageDashboardActivity.class.getName(),
+        Settings.DetailedBatteryStatsActivity.class.getName(),
         Settings.PowerUsageSummaryActivity.class.getName(),
         Settings.PowerUsageAdvancedActivity.class.getName(),
         Settings.AccountDashboardActivity.class.getName(),

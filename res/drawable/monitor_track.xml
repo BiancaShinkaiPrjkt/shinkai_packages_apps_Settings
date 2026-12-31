@@ -1,0 +1,10 @@
+<layer-list xmlns:android="http://schemas.android.com/apk/res/android">
+    <item android:id="@android:id/background">
+        <shape android:shape="rectangle"><corners android:radius="10dp" /><solid android:color="@color/monitor_surface_container_highest" /></shape>
+    </item>
+    <item android:id="@android:id/progress">
+        <scale android:scaleWidth="100%" android:scaleGravity="start">
+            <shape android:shape="rectangle"><corners android:radius="10dp" /><solid android:color="@color/monitor_primary" /></shape>
+        </scale>
+    </item>
+</layer-list>

@@ -31,7 +31,17 @@ import android.os.SuspendStats;
 import android.os.UidAlarmStats;
 import android.os.UidWakelockStats;
 import android.os.WakeupSourceStats;
-import android.provider.Settings;
+import android.os.BatteryManager;
+import android.os.Handler;
+import android.os.Looper;
+import android.os.UserHandle;
+import android.view.View;
+import android.widget.ProgressBar;
+import android.widget.TextView;
+import android.widget.Toast;
+import android.content.Intent;
+import android.content.IntentFilter;
+import com.android.settingslib.widget.LayoutPreference;
 import android.util.ArrayMap;
 import android.util.Log;
 
@@ -52,7 +62,6 @@ import com.android.settingslib.search.SearchIndexable;
 import com.android.settingslib.utils.ThreadUtils;
 
 import java.util.ArrayList;
-import java.util.Arrays;
 import java.util.Comparator;
 import java.util.List;
 import java.util.Locale;
@@ -65,7 +74,7 @@ import java.util.concurrent.atomic.AtomicBoolean;
 public class DetailedBatteryStats extends DashboardFragment {
     private static final String TAG = "DetailedBatteryStats";
     private static final int MENU_RESET_STATS = 1;
-    private static final int MENU_BATTERY_MONITOR = 2;
+    private static final int MENU_REFRESH = 2;
     private static final String SESSION_PREFS = "detailed_battery_session";
     private static final String PREF_SCREEN_ON_MS       = "prev_screen_on_ms";
     private static final String PREF_SCREEN_ON_PCT      = "prev_screen_on_pct";
@@ -120,69 +129,69 @@ public class DetailedBatteryStats extends DashboardFragment {
 
     private BatteryStatsManager mBatteryStatsManager;
     private PackageManager mPackageManager;
-    private volatile BatterySummaryStats mLastSummary;
-
-    private final AtomicBoolean mRefreshInFlight = new AtomicBoolean(false);
+    private final Handler mHandler = new Handler(Looper.getMainLooper());
+    private final AtomicBoolean mResetting = new AtomicBoolean();
+    private volatile int mGeneration;
+    private boolean mLoading;
+    private final Runnable mRefresh = () -> refreshStats();
 
     private final MenuProvider mMenuProvider = new MenuProvider() {
         @Override
         public void onCreateMenu(@NonNull android.view.Menu menu,
                 @NonNull android.view.MenuInflater inflater) {
-            menu.add(android.view.Menu.NONE, MENU_RESET_STATS,
-                    android.view.Menu.NONE, R.string.battery_stats_reset)
-                    .setShowAsAction(android.view.MenuItem.SHOW_AS_ACTION_NEVER);
-            final boolean monitorEnabled = isBatteryMonitorEnabled();
-            menu.add(android.view.Menu.NONE, MENU_BATTERY_MONITOR,
-                    android.view.Menu.NONE, monitorEnabled
-                            ? R.string.battery_info_monitor_disable
-                            : R.string.battery_info_monitor_enable)
-                    .setShowAsAction(android.view.MenuItem.SHOW_AS_ACTION_NEVER);
-        }
-
-        @Override
-        public void onPrepareMenu(@NonNull android.view.Menu menu) {
-            final android.view.MenuItem item = menu.findItem(MENU_BATTERY_MONITOR);
-            if (item != null) {
-                item.setTitle(isBatteryMonitorEnabled()
-                        ? R.string.battery_info_monitor_disable
-                        : R.string.battery_info_monitor_enable);
+            menu.add(android.view.Menu.NONE, MENU_REFRESH,
+                    android.view.Menu.NONE, R.string.monitor_refresh);
+            if (UserHandle.myUserId() == UserHandle.USER_SYSTEM) {
+                menu.add(android.view.Menu.NONE, MENU_RESET_STATS,
+                        android.view.Menu.NONE, R.string.battery_stats_reset);
             }
         }
 
         @Override
         public boolean onMenuItemSelected(@NonNull android.view.MenuItem item) {
-            if (item.getItemId() == MENU_RESET_STATS) {
-                new AlertDialog.Builder(getContext())
-                        .setTitle(R.string.battery_stats_reset)
-                        .setMessage(R.string.battery_stats_reset_confirm)
-                        .setPositiveButton(android.R.string.ok, (d, w) ->
-                                ThreadUtils.postOnBackgroundThread(() -> {
-                                    saveCurrentSessionToPrefs();
-                                    if (mBatteryStatsManager != null) {
-                                        mBatteryStatsManager.resetStatistics();
-                                    }
-                                    ThreadUtils.postOnMainThread(() -> {
-                                        if (isAdded()) {
-                                            loadPreviousSession();
-                                            refreshStats();
-                                        }
-                                    });
-                                }))
-                        .setNegativeButton(android.R.string.cancel, null)
-                        .show();
+            if (item.getItemId() == MENU_REFRESH) {
+                refreshStats();
                 return true;
             }
-            if (item.getItemId() == MENU_BATTERY_MONITOR) {
-                final boolean nowEnabled = !isBatteryMonitorEnabled();
-                Settings.System.putInt(
-                        requireContext().getContentResolver(),
-                        Settings.System.BATTERY_INFO_NOTIFICATION,
-                        nowEnabled ? 1 : 0);
-                return true;
-            }
-            return false;
+            if (item.getItemId() != MENU_RESET_STATS) return false;
+            new AlertDialog.Builder(requireContext())
+                    .setTitle(R.string.battery_stats_reset)
+                    .setMessage(R.string.battery_stats_reset_confirm)
+                    .setPositiveButton(R.string.battery_stats_reset, (d, w) -> resetSession())
+                    .setNegativeButton(android.R.string.cancel, null)
+                    .show();
+            return true;
         }
     };
+
+    private void resetSession() {
+        if (!isResumed() || !mResetting.compareAndSet(false, true)) return;
+        final Context context = requireContext().getApplicationContext();
+        cancelRefresh();
+        ThreadUtils.postOnBackgroundThread(() -> {
+            boolean saved = false;
+            try {
+                final BatterySummaryStats snapshot = mBatteryStatsManager.getBatterySummaryStats();
+                if (snapshot != null) {
+                    mBatteryStatsManager.resetStatistics();
+                    saveCurrentSessionToPrefs(context, snapshot);
+                    saved = true;
+                }
+            } catch (RuntimeException e) {
+                Log.w(TAG, "Unable to reset statistics", e);
+            }
+            final boolean success = saved;
+            mHandler.post(() -> {
+                mResetting.set(false);
+                if (!isResumed()) return;
+                if (!success) {
+                    Toast.makeText(context, R.string.monitor_reset_error, Toast.LENGTH_SHORT).show();
+                }
+                loadPreviousSession();
+                refreshStats();
+            });
+        });
+    }
 
     @Override
     public void onAttach(Context context) {
@@ -205,6 +214,18 @@ public class DetailedBatteryStats extends DashboardFragment {
         setupCollapsibleHeaders();
         loadPreviousSession();
         refreshStats();
+    }
+
+    @Override
+    public void onPause() {
+        cancelRefresh();
+        super.onPause();
+    }
+
+    private void cancelRefresh() {
+        mGeneration++;
+        mHandler.removeCallbacks(mRefresh);
+        mLoading = false;
     }
 
     @Override
@@ -234,36 +255,98 @@ public class DetailedBatteryStats extends DashboardFragment {
     }
 
     private void refreshStats() {
-        if (mBatteryStatsManager == null) {
-            showUnavailable();
-            return;
-        }
-        if (!mRefreshInFlight.compareAndSet(false, true)) {
-            return;
-        }
-
-        final List<Runnable> fetches = Arrays.asList(
-                this::fetchSummary,
-                this::fetchComponentStats,
-                this::fetchKernelWakeupStats,
-                this::fetchUidWakelockStats,
-                this::fetchUidAlarmStats,
-                this::fetchWakeupReasonStats,
-                this::fetchSuspendStats
-        );
-        final AtomicBoolean allDone = new AtomicBoolean(false);
-        final int[] remaining = {fetches.size()}; // access only from background threads via countdown
-        final java.util.concurrent.atomic.AtomicInteger countdown =
-                new java.util.concurrent.atomic.AtomicInteger(fetches.size());
-        final Runnable onFetchDone = () -> {
-            if (countdown.decrementAndGet() == 0) {
-                mRefreshInFlight.set(false);
+        if (!isResumed() || mLoading || mResetting.get()) return;
+        mHandler.removeCallbacks(mRefresh);
+        final int generation = ++mGeneration;
+        final Context context = requireContext().getApplicationContext();
+        mLoading = true;
+        ThreadUtils.postOnBackgroundThread(() -> {
+            try {
+                fetchStatus(context, generation);
+                fetchSummary(generation);
+                if (generation != mGeneration) return;
+                fetchComponentStats(generation);
+                if (generation != mGeneration) return;
+                fetchKernelWakeupStats(generation);
+                fetchUidWakelockStats(generation);
+                fetchUidAlarmStats(generation);
+                fetchWakeupReasonStats(generation);
+                fetchSuspendStats(generation);
+            } catch (RuntimeException e) {
+                Log.w(TAG, "Unable to finish collecting battery statistics", e);
+            } finally {
+                mHandler.post(() -> {
+                    if (generation != mGeneration || !isResumed()) return;
+                    mLoading = false;
+                    mHandler.postDelayed(mRefresh, 30_000);
+                });
             }
-        };
+        });
+    }
 
-        for (Runnable fetch : fetches) {
-            ThreadUtils.postOnBackgroundThread(() -> { fetch.run(); onFetchDone.run(); });
+    @WorkerThread
+    private void fetchStatus(Context context, int generation) {
+        final Intent intent = context.registerReceiver(null,
+                new IntentFilter(Intent.ACTION_BATTERY_CHANGED));
+        if (intent == null) return;
+        final int status = intent.getIntExtra(BatteryManager.EXTRA_STATUS, 0);
+        final boolean plugged = intent.getIntExtra(BatteryManager.EXTRA_PLUGGED, 0) != 0;
+        final int level = intent.getIntExtra(BatteryManager.EXTRA_LEVEL, -1);
+        final int scale = intent.getIntExtra(BatteryManager.EXTRA_SCALE, 0);
+        final int mv = intent.getIntExtra(BatteryManager.EXTRA_VOLTAGE, 0);
+        final int temp = intent.getIntExtra(BatteryManager.EXTRA_TEMPERATURE, Integer.MIN_VALUE);
+        long current = Long.MIN_VALUE;
+        try {
+            current = context.getSystemService(BatteryManager.class)
+                    .getLongProperty(BatteryManager.BATTERY_PROPERTY_CURRENT_NOW);
+        } catch (RuntimeException e) {
+            Log.w(TAG, "Current sensor unavailable", e);
         }
+        final double watts = Math.abs((double) current) * mv / 1_000_000_000d;
+        final boolean validPower = current != Long.MIN_VALUE && Math.abs(current) <= 30_000_000L
+                && mv > 0;
+        mHandler.post(() -> {
+            if (!isResumed() || generation != mGeneration) return;
+            final LayoutPreference header = findPreference("monitor_header");
+            if (header == null) return;
+            final TextView state = header.findViewById(R.id.monitor_state);
+            final TextView percent = header.findViewById(R.id.monitor_level);
+            final TextView power = header.findViewById(R.id.monitor_power);
+            state.setText(status == BatteryManager.BATTERY_STATUS_FULL ? R.string.monitor_full
+                    : status == BatteryManager.BATTERY_STATUS_CHARGING ? R.string.monitor_charging
+                    : plugged ? R.string.monitor_plugged : R.string.monitor_discharging);
+            percent.setText(scale > 0 && level >= 0 && level <= scale
+                    ? java.text.NumberFormat.getPercentInstance().format((double) level / scale)
+                    : getString(R.string.battery_stats_unavailable));
+            final List<String> readings = new ArrayList<>();
+            if (validPower) readings.add(getString(R.string.monitor_watts, watts));
+            if (temp != Integer.MIN_VALUE) readings.add(getString(R.string.monitor_temp, temp / 10d));
+            power.setText(readings.isEmpty() ? getString(R.string.battery_stats_unavailable)
+                    : String.join("  ·  ", readings));
+        });
+    }
+
+    private void updateHeader(@Nullable BatterySummaryStats stats) {
+        final LayoutPreference header = findPreference("monitor_header");
+        if (header == null) return;
+        final TextView runtime = header.findViewById(R.id.monitor_runtime);
+        final ProgressBar track = header.findViewById(R.id.monitor_track);
+        final TextView ratio = header.findViewById(R.id.monitor_ratio);
+        final boolean ready = stats != null && stats.batteryRealtimeMs > 0;
+        track.setVisibility(ready ? View.VISIBLE : View.GONE);
+        ratio.setVisibility(ready ? View.VISIBLE : View.GONE);
+        if (!ready) {
+            runtime.setText(stats == null ? R.string.battery_stats_unavailable
+                    : R.string.monitor_collecting);
+            return;
+        }
+        runtime.setText(getString(R.string.monitor_time_on_battery,
+                formatDuration(stats.batteryRealtimeMs)));
+        final double share = Math.min(1d, Math.max(0d,
+                (double) stats.screenOnTimeMs / stats.batteryRealtimeMs));
+        track.setProgress((int) Math.round(share * 100), true);
+        ratio.setText(getString(R.string.monitor_screen_ratio,
+                java.text.NumberFormat.getPercentInstance().format(share)));
     }
 
     private void setupCollapsibleHeaders() {
@@ -318,7 +401,7 @@ public class DetailedBatteryStats extends DashboardFragment {
     }
 
     @WorkerThread
-    private void fetchSummary() {
+    private void fetchSummary(int generation) {
         BatterySummaryStats summary = null;
         try {
             summary = mBatteryStatsManager.getBatterySummaryStats();
@@ -326,15 +409,18 @@ public class DetailedBatteryStats extends DashboardFragment {
             Log.w(TAG, "getBatterySummaryStats failed", e);
         }
         final BatterySummaryStats s = summary;
-        ThreadUtils.postOnMainThread(() -> {
-            if (!isAdded()) return;
+        mHandler.post(() -> {
+            if (generation != mGeneration || !isResumed()) return;
             if (s != null) updateSummaryStats(s);
-            else showSummaryUnavailable();
+            else {
+                updateHeader(null);
+                showSummaryUnavailable();
+            }
         });
     }
 
     @WorkerThread
-    private void fetchComponentStats() {
+    private void fetchComponentStats(int generation) {
         BatteryUsageStats usageStats = null;
         final List<ComponentPowerEntry> entries = new ArrayList<>();
         try {
@@ -364,8 +450,8 @@ public class DetailedBatteryStats extends DashboardFragment {
         entries.sort(Comparator.comparingDouble(
                 (ComponentPowerEntry e) -> e.powerMah).reversed());
         final List<ComponentPowerEntry> finalEntries = entries;
-        ThreadUtils.postOnMainThread(() -> {
-            if (!isAdded()) return;
+        mHandler.post(() -> {
+            if (generation != mGeneration || !isResumed()) return;
             final PreferenceCategory cat = findPreference(KEY_COMPONENT_POWER_STATS);
             if (cat != null) {
                 cat.removeAll();
@@ -381,7 +467,7 @@ public class DetailedBatteryStats extends DashboardFragment {
     }
 
     @WorkerThread
-    private void fetchKernelWakeupStats() {
+    private void fetchKernelWakeupStats(int generation) {
         WakeupSourceStats[] stats = null;
         try {
             stats = mBatteryStatsManager.getKernelWakeupStats();
@@ -389,44 +475,52 @@ public class DetailedBatteryStats extends DashboardFragment {
             Log.w(TAG, "getKernelWakeupStats failed", e);
         }
         final WakeupSourceStats[] finalStats = stats;
-        ThreadUtils.postOnMainThread(() -> {
-            if (!isAdded()) return;
+        mHandler.post(() -> {
+            if (generation != mGeneration || !isResumed()) return;
             updateKernelWakeupStats(finalStats);
         });
     }
 
     @WorkerThread
-    private void fetchUidWakelockStats() {
+    private void fetchUidWakelockStats(int generation) {
         UidWakelockStats[] stats = null;
         try {
             stats = mBatteryStatsManager.getUidWakelockStats();
         } catch (RuntimeException e) {
             Log.w(TAG, "getUidWakelockStats failed", e);
         }
+        final String[] labels = new String[stats == null ? 0 : stats.length];
+        for (int i = 0; i < labels.length; i++) {
+            labels[i] = resolveUidLabel(stats[i].uid);
+        }
         final UidWakelockStats[] finalStats = stats;
-        ThreadUtils.postOnMainThread(() -> {
-            if (!isAdded()) return;
-            updateUidWakelockStats(finalStats);
+        mHandler.post(() -> {
+            if (generation != mGeneration || !isResumed()) return;
+            updateUidWakelockStats(finalStats, labels);
         });
     }
 
     @WorkerThread
-    private void fetchUidAlarmStats() {
+    private void fetchUidAlarmStats(int generation) {
         UidAlarmStats[] stats = null;
         try {
             stats = mBatteryStatsManager.getUidAlarmStats();
         } catch (RuntimeException e) {
             Log.w(TAG, "getUidAlarmStats failed", e);
         }
+        final String[] labels = new String[stats == null ? 0 : stats.length];
+        for (int i = 0; i < labels.length; i++) {
+            labels[i] = resolvePackageLabel(stats[i].packageName);
+        }
         final UidAlarmStats[] finalStats = stats;
-        ThreadUtils.postOnMainThread(() -> {
-            if (!isAdded()) return;
-            updateUidAlarmStats(finalStats);
+        mHandler.post(() -> {
+            if (generation != mGeneration || !isResumed()) return;
+            updateUidAlarmStats(finalStats, labels);
         });
     }
 
     @WorkerThread
-    private void fetchWakeupReasonStats() {
+    private void fetchWakeupReasonStats(int generation) {
         WakeupSourceStats[] stats = null;
         try {
             stats = mBatteryStatsManager.getWakeupReasonStats();
@@ -434,14 +528,14 @@ public class DetailedBatteryStats extends DashboardFragment {
             Log.w(TAG, "getWakeupReasonStats failed", e);
         }
         final WakeupSourceStats[] finalStats = stats;
-        ThreadUtils.postOnMainThread(() -> {
-            if (!isAdded()) return;
+        mHandler.post(() -> {
+            if (generation != mGeneration || !isResumed()) return;
             updateWakeupReasonStats(finalStats);
         });
     }
 
     @WorkerThread
-    private void fetchSuspendStats() {
+    private void fetchSuspendStats(int generation) {
         SuspendStats stats = null;
         try {
             stats = mBatteryStatsManager.getSystemSuspendStats();
@@ -449,14 +543,14 @@ public class DetailedBatteryStats extends DashboardFragment {
             Log.w(TAG, "getSystemSuspendStats failed", e);
         }
         final SuspendStats finalStats = stats;
-        ThreadUtils.postOnMainThread(() -> {
-            if (!isAdded()) return;
+        mHandler.post(() -> {
+            if (generation != mGeneration || !isResumed()) return;
             updateSuspendStats(finalStats);
         });
     }
 
     private void updateSummaryStats(@NonNull BatterySummaryStats stats) {
-        mLastSummary = stats;
+        updateHeader(stats);
         final double capMah = stats.learnedBatteryCapacityUah > 0
                 ? stats.learnedBatteryCapacityUah / 1000.0
                 : stats.estimatedBatteryCapacityMah;
@@ -479,8 +573,9 @@ public class DetailedBatteryStats extends DashboardFragment {
         setSummary(KEY_ESTIMATED_CAPACITY, formatCapacity(stats.estimatedBatteryCapacityMah));
         setSummary(KEY_TIME_ON_BATTERY, formatDuration(stats.batteryRealtimeMs));
         setSummary(KEY_BATTERY_UPTIME, formatDuration(stats.batteryUptimeMs));
-        setHeaderAggregate(KEY_RAW_STATS_HEADER,
-                getString(R.string.battery_stats_raw_total, (int) stats.estimatedBatteryCapacityMah));
+        setHeaderAggregate(KEY_RAW_STATS_HEADER, stats.estimatedBatteryCapacityMah > 0
+                ? getString(R.string.battery_stats_raw_total, stats.estimatedBatteryCapacityMah)
+                : getString(R.string.battery_stats_unavailable));
     }
 
     private void addComponentEntries(
@@ -523,7 +618,7 @@ public class DetailedBatteryStats extends DashboardFragment {
         }
     }
 
-    private void updateUidWakelockStats(UidWakelockStats[] stats) {
+    private void updateUidWakelockStats(UidWakelockStats[] stats, String[] labels) {
         final PreferenceCategory cat = findPreference(KEY_UID_WAKELOCK_STATS);
         if (cat == null) return;
         cat.removeAll();
@@ -540,14 +635,14 @@ public class DetailedBatteryStats extends DashboardFragment {
         }
         for (int i = 0; i < stats.length; i++) {
             final UidWakelockStats s = stats[i];
-            final String title = resolveUidLabel(s.uid) + " / " + s.wakelockName;
+            final String title = labels[i] + " / " + s.wakelockName;
             final String summary = getString(R.string.battery_stats_wakelock_summary,
                     formatDuration(s.partialTimeMs), s.count);
             addStaticPreference(cat, "uwakelock_" + i, title, summary);
         }
     }
 
-    private void updateUidAlarmStats(UidAlarmStats[] stats) {
+    private void updateUidAlarmStats(UidAlarmStats[] stats, String[] labels) {
         final PreferenceCategory cat = findPreference(KEY_UID_ALARM_STATS);
         if (cat == null) return;
         cat.removeAll();
@@ -564,7 +659,7 @@ public class DetailedBatteryStats extends DashboardFragment {
         }
         for (int i = 0; i < stats.length; i++) {
             final UidAlarmStats s = stats[i];
-            final String appLabel = resolvePackageLabel(s.packageName);
+            final String appLabel = labels[i];
             final String title = appLabel + " / " + s.tag;
             final String summary = getString(R.string.battery_stats_alarm_wakeups, s.count);
             addStaticPreference(cat, "ualarm_" + i, title, summary);
@@ -636,14 +731,6 @@ public class DetailedBatteryStats extends DashboardFragment {
         setSummary(KEY_BATTERY_UPTIME, R.string.battery_stats_unavailable);
     }
 
-    private void showUnavailable() {
-        showSummaryUnavailable();
-        setSummary(KEY_SUSPEND_ATTEMPTS, R.string.battery_stats_unavailable);
-        setSummary(KEY_SUSPEND_TIME, R.string.battery_stats_unavailable);
-        setSummary(KEY_SUSPEND_OVERHEAD, R.string.battery_stats_unavailable);
-        setSummary(KEY_SUSPEND_SLEEP_TIME, R.string.battery_stats_unavailable);
-    }
-
     private void setSummary(String key, int resId) {
         setSummary(key, getString(resId));
     }
@@ -671,7 +758,7 @@ public class DetailedBatteryStats extends DashboardFragment {
     }
 
     private String formatDuration(long durationMs) {
-        if (durationMs <= 0) {
+        if (durationMs < 0) {
             return getString(R.string.battery_stats_unavailable);
         }
         return BatteryUtils.formatElapsedTimeWithoutComma(
@@ -680,6 +767,7 @@ public class DetailedBatteryStats extends DashboardFragment {
     }
 
     private String formatDurationAndPercent(long durationMs, long totalMs) {
+        if (totalMs <= 0) return getString(R.string.battery_stats_unavailable);
         final String duration = formatDuration(durationMs);
         final double percent = totalMs > 0 ? durationMs * 100.0 / totalMs : 0.0;
         return getString(R.string.battery_stats_time_percent,
@@ -709,10 +797,8 @@ public class DetailedBatteryStats extends DashboardFragment {
     }
 
     @WorkerThread
-    private void saveCurrentSessionToPrefs() {
-        final BatterySummaryStats snap = mLastSummary;
-        if (snap == null || !isAdded()) return;
-        requireContext().getSharedPreferences(SESSION_PREFS, Context.MODE_PRIVATE)
+    private static void saveCurrentSessionToPrefs(Context context, BatterySummaryStats snap) {
+        context.getSharedPreferences(SESSION_PREFS, Context.MODE_PRIVATE)
                 .edit()
                 .putLong(PREF_SCREEN_ON_MS,   snap.screenOnTimeMs)
                 .putInt (PREF_SCREEN_ON_PCT,  snap.screenOnDischargePercent)
@@ -730,6 +816,8 @@ public class DetailedBatteryStats extends DashboardFragment {
         final SharedPreferences prefs =
                 requireContext().getSharedPreferences(SESSION_PREFS, Context.MODE_PRIVATE);
         final long resetTime = prefs.getLong(PREF_RESET_TIME, 0L);
+        final Preference previous = findPreference(KEY_PREV_SESSION_HEADER);
+        if (previous != null) previous.setVisible(resetTime != 0L);
         if (resetTime == 0L) {
             setHeaderAggregate(KEY_PREV_SESSION_HEADER,
                     getString(R.string.battery_stats_prev_session_none));
@@ -757,9 +845,9 @@ public class DetailedBatteryStats extends DashboardFragment {
         setSummary(KEY_PREV_SESSION_SCREEN_ON,   screenOnSummary);
         setSummary(KEY_PREV_SESSION_SCREEN_OFF,  screenOffSummary);
         setSummary(KEY_PREV_SESSION_RECORDED_AT, recordedAt);
+        setSummary("prev_session_sleep", formatDurationAndPercent(
+                prefs.getLong(PREF_DEEP_SLEEP_MS, 0), screenOffMs));
 
-        final PreferenceCategory cat = findPreference(KEY_PREV_SESSION_STATS);
-        if (cat != null && !cat.isVisible()) cat.setVisible(false); // keep user's expand state
         setHeaderAggregate(KEY_PREV_SESSION_HEADER,
                 getString(R.string.battery_stats_session_row,
                         formatDuration(screenOnMs + screenOffMs),
@@ -773,7 +861,12 @@ public class DetailedBatteryStats extends DashboardFragment {
      */
     private String resolveUidLabel(int uid) {
         if (mPackageManager == null) return "uid/" + uid;
-        final String[] packages = mPackageManager.getPackagesForUid(uid);
+        final String[] packages;
+        try {
+            packages = mPackageManager.getPackagesForUid(uid);
+        } catch (SecurityException e) {
+            return "uid/" + uid;
+        }
         if (packages == null || packages.length == 0) return "uid/" + uid;
         return resolvePackageLabel(packages[0]);
     }
@@ -785,15 +878,15 @@ public class DetailedBatteryStats extends DashboardFragment {
         if (mPackageManager == null || packageName == null) return packageName;
         try {
             final ApplicationInfo info = mPackageManager.getApplicationInfo(packageName, 0);
-            final CharSequence label = mPackageManager.getApplicationLabel(info);
+            final CharSequence label = info.loadSafeLabel(mPackageManager);
             return label != null ? label.toString() : packageName;
-        } catch (PackageManager.NameNotFoundException e) {
+        } catch (PackageManager.NameNotFoundException | SecurityException e) {
             return packageName;
         }
     }
 
     private static String componentTitle(String componentName) {
-        if (componentName == null || componentName.isEmpty()) return "Unknown";
+        if (componentName == null || componentName.isEmpty()) return "—";
         final String[] parts = componentName.split("_");
         final StringBuilder title = new StringBuilder();
         for (String part : parts) {
@@ -805,11 +898,6 @@ public class DetailedBatteryStats extends DashboardFragment {
         return title.toString();
     }
 
-
-    private boolean isBatteryMonitorEnabled() {
-        return Settings.System.getInt(requireContext().getContentResolver(),
-                Settings.System.BATTERY_INFO_NOTIFICATION, 0) == 1;
-    }
 
     public static final BaseSearchIndexProvider SEARCH_INDEX_DATA_PROVIDER =
             new BaseSearchIndexProvider(R.xml.detailed_battery_stats);

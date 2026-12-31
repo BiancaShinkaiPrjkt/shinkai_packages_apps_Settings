@@ -1227,6 +1227,7 @@ public class Settings extends SettingsActivity {
 
     public static class ConnectedDeviceDashboardActivity extends SettingsActivity {}
 
+    public static class DetailedBatteryStatsActivity extends SettingsActivity { /* empty */ }
     public static class PowerUsageSummaryActivity extends SettingsActivity {
         /* empty */
     }
