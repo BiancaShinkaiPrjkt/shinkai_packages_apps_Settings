@@ -93,13 +93,6 @@
         android:title="@string/bianca_tools_category_title">
 
         <Preference
-            android:key="bianca_mock_location_settings"
-            android:title="@string/mock_location_title"
-            android:summary="@string/mock_location_summary"
-            android:icon="@drawable/ic_mock_location"
-            android:fragment="com.android.settings.location.mock.MockLocationFragment" />
-
-        <Preference
             android:key="default_usb_configuration"
             android:title="@string/usb_default_label"
             android:summary="@string/usb_default_config_summary"

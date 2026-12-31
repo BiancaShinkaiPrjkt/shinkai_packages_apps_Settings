@@ -34,4 +34,6 @@
     <string name="block_wallpaper_dimming_summary">Cegah aplikasi meredupkan wallpaper layar utama atau kunci</string>
     <string name="no_storage_restrict_title">Tanpa batasan penyimpanan</string>
     <string name="no_storage_restrict_summary">Hapus batasan saat memilih folder melalui Storage Access Framework</string>
+    <string name="double_tap_sleep_status_bar_title">Ketuk untuk tidur (Bilah status &amp; QS)</string>
+    <string name="double_tap_sleep_status_bar_summary">Ketuk dua kali pada bilah status atau panel Quick Settings untuk mematikan layar</string>
 </resources>

@@ -58,6 +58,12 @@
         android:defaultValue="false"
         settings:controller="com.android.settings.location.OverrideMockLocationPreferenceController" />
 
+    <Preference
+        android:key="bianca_mock_location_settings"
+        android:title="@string/mock_location_title"
+        android:summary="@string/mock_location_summary"
+        android:fragment="com.android.settings.location.mock.MockLocationFragment" />
+
     <com.android.settingslib.widget.UntitledPreferenceCategory
         android:key="location_advanced_settings">
 
