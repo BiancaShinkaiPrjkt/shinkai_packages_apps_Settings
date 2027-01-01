@@ -16,8 +16,13 @@
 
 package com.android.settings.display;
 
+import android.app.ActivityManager;
+import android.app.SearchManager;
+import android.content.ComponentName;
 import android.content.Context;
+import android.content.Intent;
 import android.content.pm.PackageManager;
+import android.content.pm.ResolveInfo;
 import android.os.UserHandle;
 import android.provider.Settings;
 import android.text.TextUtils;
@@ -103,14 +108,44 @@ public class LauncherSearchBarPreferenceController extends BasePreferenceControl
         if (!(preference instanceof ListPreference listPref) || !(newValue instanceof String value)) {
             return false;
         }
+        final String pkg = TextUtils.isEmpty(value) ? null : value;
+        final String globalSearchComponent = resolveGlobalSearchComponent(pkg);
         Settings.Secure.putStringForUser(
                 mContext.getContentResolver(),
                 KEY_SELECTED_SEARCH_ENGINE,
-                TextUtils.isEmpty(value) ? null : value,
+                pkg,
                 UserHandle.USER_CURRENT);
+        // Stock QPR2 Pixel Launcher falls back to SearchManager.getGlobalSearchActivity()
+        // when ROLE_SEARCH_ENGINE is unavailable, so keep it in sync and restart launcher.
+        Settings.Secure.putStringForUser(
+                mContext.getContentResolver(),
+                Settings.Secure.SEARCH_GLOBAL_SEARCH_ACTIVITY,
+                globalSearchComponent,
+                UserHandle.USER_CURRENT);
+        final ActivityManager am = mContext.getSystemService(ActivityManager.class);
+        if (am != null) {
+            am.forceStopPackage(PKG_PIXEL_LAUNCHER);
+        }
         listPref.setValue(value);
         updateSummary(listPref, value);
         return true;
+    }
+
+    private String resolveGlobalSearchComponent(String packageName) {
+        if (TextUtils.isEmpty(packageName)) {
+            return null;
+        }
+        final Intent intent = new Intent(SearchManager.INTENT_ACTION_GLOBAL_SEARCH)
+                .setPackage(packageName);
+        final List<ResolveInfo> resolved = mContext.getPackageManager()
+                .queryIntentActivitiesAsUser(
+                        intent, PackageManager.MATCH_DEFAULT_ONLY, mContext.getUserId());
+        if (resolved == null || resolved.isEmpty() || resolved.get(0).activityInfo == null) {
+            return null;
+        }
+        return new ComponentName(
+                resolved.get(0).activityInfo.packageName,
+                resolved.get(0).activityInfo.name).flattenToString();
     }
 
     private void updateSummary(ListPreference listPref, String value) {
