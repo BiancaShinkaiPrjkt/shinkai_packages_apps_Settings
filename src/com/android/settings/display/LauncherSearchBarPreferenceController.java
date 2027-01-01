@@ -115,8 +115,13 @@ public class LauncherSearchBarPreferenceController extends BasePreferenceControl
                 KEY_SELECTED_SEARCH_ENGINE,
                 pkg,
                 UserHandle.USER_CURRENT);
-        // Stock QPR2 Pixel Launcher falls back to SearchManager.getGlobalSearchActivity()
-        // when ROLE_SEARCH_ENGINE is unavailable, so keep it in sync and restart launcher.
+        // Stock QPR2 Pixel Launcher only falls back to SearchManager.getGlobalSearchActivity()
+        // when ROLE_SEARCH_ENGINE is unavailable; disable the role so Vanadium works too.
+        Settings.Secure.putIntForUser(
+                mContext.getContentResolver(),
+                Settings.Secure.SEARCH_ENGINE_ROLE_AVAILABLE,
+                0,
+                UserHandle.USER_CURRENT);
         Settings.Secure.putStringForUser(
                 mContext.getContentResolver(),
                 Settings.Secure.SEARCH_GLOBAL_SEARCH_ACTIVITY,
