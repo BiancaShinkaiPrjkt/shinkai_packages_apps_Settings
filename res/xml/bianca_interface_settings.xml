@@ -29,6 +29,13 @@
             android:persistent="false"
             settings:controller="com.android.settings.display.StatusBarBatteryPercentStylePreferenceController" />
 
+        <Preference
+            android:key="display_launcher_settings"
+            android:title="@string/display_launcher_title"
+            android:summary="@string/display_launcher_summary"
+            android:fragment="com.android.settings.display.LauncherSettings"
+            settings:controller="com.android.settings.display.LauncherSettingsPreferenceController" />
+
     </PreferenceCategory>
 
     <PreferenceCategory
