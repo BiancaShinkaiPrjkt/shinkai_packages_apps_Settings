@@ -10,7 +10,7 @@
             android:title="@string/audio_sharing_qs_title"
             android:summary="@string/audio_sharing_qs_summary"
             android:defaultValue="true" />
-        <com.custom.settings.preferences.SystemSettingSwitchPreference
+        <com.android.settings.custom.preference.SystemSettingSwitchPreference
             android:key="bt_wired_coplay_enabled"
             android:title="@string/bt_wired_coplay_title"
             android:summary="@string/bt_wired_coplay_summary"
