@@ -17,6 +17,7 @@
 
 package com.android.settings.deviceinfo.aboutphone;
 
+import android.app.WallpaperColors;
 import android.app.WallpaperManager;
 import android.app.settings.SettingsEnums;
 import android.content.ActivityNotFoundException;
@@ -137,14 +138,18 @@ public class MyDeviceInfoFragment extends DashboardFragment {
                 R.id.firmware_header_wallpaper);
         final ImageView mascotView = headerPreference.findViewById(
                 R.id.bianca_header_mascot);
-        final View brandPrimaryView = headerPreference.findViewById(
+        final View scrimView = headerPreference.findViewById(R.id.firmware_header_scrim);
+        final TextView brandPrimaryView = headerPreference.findViewById(
                 R.id.bianca_header_brand_primary);
+        final TextView brandSecondaryView = headerPreference.findViewById(
+                R.id.bianca_header_brand_secondary);
+        final TextView katakanaView = headerPreference.findViewById(
+                R.id.bianca_header_katakana);
         final View latestVersionButton = headerPreference.findViewById(
                 R.id.firmware_header_latest_btn);
 
-        if (brandPrimaryView != null && brandPrimaryView.getBackground() != null) {
-            brandPrimaryView.getBackground().mutate().setAlpha(192);
-        }
+        applyHeaderTextContrast(context, isHomeWallpaperLight(context), scrimView,
+                brandPrimaryView, brandSecondaryView, katakanaView);
 
         if (mascotView != null) {
             final Bitmap tintedMascot = buildTintedMascotBitmap(context);
@@ -275,6 +280,52 @@ public class MyDeviceInfoFragment extends DashboardFragment {
         } catch (Exception e) {
             Log.w(LOG_TAG, "Failed to load device wallpaper", e);
             return null;
+        }
+    }
+
+    private boolean isHomeWallpaperLight(@NonNull Context context) {
+        try {
+            final WallpaperColors colors = WallpaperManager.getInstance(context)
+                    .getWallpaperColors(WallpaperManager.FLAG_SYSTEM);
+            return colors != null
+                    && (colors.getColorHints() & WallpaperColors.HINT_SUPPORTS_DARK_TEXT) != 0;
+        } catch (Exception e) {
+            Log.w(LOG_TAG, "Failed to inspect home wallpaper colors", e);
+            return false;
+        }
+    }
+
+    private void applyHeaderTextContrast(@NonNull Context context, boolean lightWallpaper,
+            @Nullable View scrimView, @Nullable TextView brandPrimaryView,
+            @Nullable TextView brandSecondaryView, @Nullable TextView katakanaView) {
+        final int titleColor = lightWallpaper ? 0xE6111318 : Color.WHITE;
+        final int subtitleColor = lightWallpaper ? 0xCC111318 : Color.WHITE;
+        final int shadowColor = lightWallpaper ? Color.TRANSPARENT : 0x66000000;
+
+        if (brandPrimaryView != null) {
+            brandPrimaryView.setTextColor(titleColor);
+            brandPrimaryView.setShadowLayer(
+                    lightWallpaper ? 0f : 4f, 0f, lightWallpaper ? 0f : 2f, shadowColor);
+            if (brandPrimaryView.getBackground() != null) {
+                final Drawable bg = brandPrimaryView.getBackground().mutate();
+                bg.setTint(context.getColor(lightWallpaper
+                        ? android.R.color.system_accent1_200
+                        : android.R.color.system_accent1_400));
+                bg.setAlpha(lightWallpaper ? 210 : 192);
+            }
+        }
+        if (brandSecondaryView != null) {
+            brandSecondaryView.setTextColor(titleColor);
+            brandSecondaryView.setShadowLayer(
+                    lightWallpaper ? 0f : 4f, 0f, lightWallpaper ? 0f : 2f, shadowColor);
+        }
+        if (katakanaView != null) {
+            katakanaView.setTextColor(subtitleColor);
+            katakanaView.setShadowLayer(
+                    lightWallpaper ? 0f : 3f, 0f, lightWallpaper ? 0f : 1f, shadowColor);
+        }
+        if (scrimView != null) {
+            scrimView.setAlpha(lightWallpaper ? 0.15f : 1f);
         }
     }
 
